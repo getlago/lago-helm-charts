@@ -21,6 +21,7 @@ vars:
       lago-events-processor-worker: deployment
       lago-data-api: deployment
       lago-mcp-server: deployment
+      lago-billing-accounts: deployment
       lago-pdf: ""
       # Umbrella charts (depend on components)
       lago-data: ""
@@ -163,6 +164,7 @@ tasks:
       - test:unit:lago-events-processor-worker
       - test:unit:lago-data-api
       - test:unit:lago-mcp-server
+      - test:unit:lago-billing-accounts
       - test:unit:lago-pdf
       - test:unit:lago
 

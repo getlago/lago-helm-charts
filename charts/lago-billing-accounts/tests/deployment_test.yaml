@@ -1,0 +1,88 @@
+suite: Test lago-billing-accounts deployment
+templates:
+  - templates/deployment.yaml
+values:
+  - fixtures/required.yaml
+
+tests:
+  - it: should run the API boot script, not the single-replica one that migrates
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["/app/scripts/start.api.sh"]
+
+  - it: should pass the configuration as environment variables
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LAGO_API_INTERNAL_URL
+            value: http://api-internal.test.local
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LAGO_SELF_SERVE_DEFAULT_PLAN_CODE
+            value: lago_launch
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LAGO_BILLING_STRIPE_PROVIDER_CODE
+          any: true
+
+  - it: should read the credentials from the chart Secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: LAGO_ADMIN_API_BILLING_ACCOUNTS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: RELEASE-NAME-lago-billing-accounts
+                key: billingAccountsKey
+
+  - it: should read the credentials from existingSecret when set
+    set:
+      existingSecret: billing-accounts-credentials
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STRIPE_SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: billing-accounts-credentials
+                key: stripeSecretKey
+
+  - it: should fail without the lago-api internal URL
+    set:
+      config.api.internalUrl: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: config.api.internalUrl is required
+
+  - it: should fail without an image tag
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorMessage: image.tag is required
+
+  - it: should gate traffic on /health and keep liveness off the database
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /health
+      - exists:
+          path: spec.template.spec.containers[0].livenessProbe.tcpSocket
+
+  - it: should merge user labels after the chart labels
+    set:
+      labels:
+        team: billing
+    asserts:
+      - equal:
+          path: metadata.labels.team
+          value: billing
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: lago-billing-accounts

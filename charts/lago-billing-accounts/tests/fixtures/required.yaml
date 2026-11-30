@@ -1,0 +1,18 @@
+# Required values for lago-billing-accounts tests
+image:
+  repository: ghcr.io/getlago/lago-self-serve-billing-accounts
+  tag: test
+config:
+  frontUrl: https://app.test.local
+  api:
+    url: https://api.test.local
+    internalUrl: http://api-internal.test.local
+  billing:
+    apiUrl: https://billing.test.local
+    defaultPlanCode: lago_launch
+secrets:
+  secretKeyBase: test-secret-key-base
+  databaseUrl: postgres://lago:lago@db:5432/lago_self_serve
+  billingApiKey: test-billing-api-key
+  billingAccountsKey: test-billing-accounts-key
+  stripeSecretKey: sk_test_123

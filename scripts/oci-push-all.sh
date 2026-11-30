@@ -18,6 +18,7 @@ CHARTS=(
   lago-data-rev-rec
   lago-data-superset
   lago-mcp-server
+  lago-billing-accounts
   lago-pdf
   lago-data
   lago

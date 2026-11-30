@@ -32,6 +32,7 @@ charts/
   lago-pdf/                       # PDF generation (worker + Gotenberg)
   lago-events-processor-worker/   # Streaming ingestion (Kafka)
   lago-mcp-server/                # MCP server (AI assistant)
+  lago-billing-accounts/          # Self-serve Lago Cloud billing accounts (Rails API)
   lago-data/                      # Data umbrella chart (analytics)
   lago-data-api/                  # Data API (FastAPI)
   lago-data-config/               # Data shared config
@@ -100,6 +101,7 @@ Each chart has a `values.yaml` with full documentation. See the individual chart
 | [lago-pdf](./charts/lago-pdf/README.md) | PDF generation stack (worker + Gotenberg) |
 | [lago-events-processor-worker](./charts/lago-events-processor-worker/README.md) | Kafka events processor |
 | [lago-mcp-server](./charts/lago-mcp-server/README.md) | MCP AI assistant server |
+| [lago-billing-accounts](./charts/lago-billing-accounts/README.md) | Self-serve Lago Cloud billing accounts service |
 | [lago-config](./charts/lago-config/README.md) | Shared ConfigMap and Secret |
 | [lago-data](./charts/lago-data/README.md) | Data/analytics umbrella chart |
 | [lago-data-api](./charts/lago-data-api/README.md) | Data API |

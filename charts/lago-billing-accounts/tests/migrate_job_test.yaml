@@ -1,0 +1,36 @@
+suite: Test lago-billing-accounts migration job
+templates:
+  - templates/migrate-job.yaml
+values:
+  - fixtures/required.yaml
+
+tests:
+  - it: should run db:prepare as a pre-install and pre-upgrade hook
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["/app/scripts/migrate.sh"]
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+      - equal:
+          path: spec.template.spec.restartPolicy
+          value: Never
+
+  - it: should get the same database URL as the Deployment
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DATABASE_URL
+            valueFrom:
+              secretKeyRef:
+                name: RELEASE-NAME-lago-billing-accounts
+                key: databaseUrl
+
+  - it: should not render when disabled
+    set:
+      migrate.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: lago-billing-accounts
+description: Billing accounts service of self-serve Lago Cloud (Stripe customer, billing-org customer and subscription, production organization activation)
+type: application
+
+# Must match charts/lago/Chart.yaml: the release script bumps every chart from that version.
+version: 2.1.4
+
+# Image tags come from the deployment values (image.tag is required).
+appVersion: "0.1.0"
+
+annotations:
+  org.opencontainers.image.source: "https://github.com/getlago/lago-helm-charts"

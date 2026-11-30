@@ -1,0 +1,285 @@
+# Default values for lago-billing-accounts.
+#
+# The billing-accounts service of self-serve Lago Cloud (getlago/lago-self-serve): a Rails API
+# that creates the Stripe customer, the customer and default-plan subscription in our billing
+# organization, and opens the production organization in lago-api once a card is saved.
+#
+# The primary resource is the Deployment: its attrs live at the root. The migration Job lives
+# under `migrate:`.
+
+image:
+  # -- Container image repository (required)
+  # @section -- Image
+  repository: ""
+  # -- Container image tag (required)
+  # @section -- Image
+  tag: ""
+  # -- Image pull policy
+  # @section -- Image
+  pullPolicy: IfNotPresent
+
+# -- Image pull secrets for private registries, used by the Deployment and the migration Job
+# @default -- `[]`
+# @section -- Image
+imagePullSecrets: []
+
+# -- Deployment metadata annotations (e.g. Stakater Reloader)
+# @section -- Deployment
+annotations: {}
+# -- Additional Deployment labels, merged after the chart labels
+# @section -- Deployment
+labels: {}
+# -- Number of replicas (ignored when autoscaling is enabled)
+# @section -- Deployment
+replicaCount: 1
+
+# -- Override the chart name
+# @section -- Deployment
+nameOverride: ""
+# -- Override the full release name
+# @section -- Deployment
+fullnameOverride: ""
+
+config:
+  # -- Origin of lago-front, the only origin allowed by CORS (required)
+  # @section -- Config
+  frontUrl: ""
+  api:
+    # -- Public lago-api URL, used to check the caller's session token through GraphQL (required)
+    # @section -- Config
+    url: ""
+    # -- lago-api internal ingress, where the service activates production organizations (required)
+    # @section -- Config
+    internalUrl: ""
+  billing:
+    # -- API URL of our billing organization (required)
+    # @section -- Config
+    apiUrl: ""
+    # -- Code of the plan every self-serve organization subscribes to (required)
+    # @section -- Config
+    defaultPlanCode: ""
+    # -- Stripe provider code in the billing organization, only needed when it has more than one
+    # @section -- Config
+    stripeProviderCode: ""
+  # -- Rails log level (`debug`, `info`, `warn`, `error`)
+  # @section -- Config
+  logLevel: info
+  # -- Sentry environment (defaults to the Rails environment, `production`)
+  # @section -- Config
+  sentryEnvironment: ""
+  # -- Puma threads per process, also the database pool size
+  # @section -- Config
+  maxThreads: 3
+
+# -- Name of an existing Secret holding the credentials. It must have the keys `secretKeyBase`,
+# `databaseUrl`, `billingApiKey`, `billingAccountsKey`, `stripeSecretKey` and, optionally,
+# `sentryDsn`. When empty, the chart creates the Secret from `secrets`.
+# @section -- Secrets
+existingSecret: ""
+
+# Values of the Secret the chart creates when `existingSecret` is empty. Keep them out of git.
+secrets:
+  # -- Rails `SECRET_KEY_BASE`
+  # @section -- Secrets
+  secretKeyBase: ""
+  # -- Postgres URL of the service's own database
+  # @section -- Secrets
+  databaseUrl: ""
+  # -- API key of our billing organization
+  # @section -- Secrets
+  billingApiKey: ""
+  # -- Key of this region's lago-api admin route (`LAGO_ADMIN_API_BILLING_ACCOUNTS_KEY`, same value as in lago-api)
+  # @section -- Secrets
+  billingAccountsKey: ""
+  # -- Stripe secret key
+  # @section -- Secrets
+  stripeSecretKey: ""
+  # -- Sentry DSN (optional)
+  # @section -- Secrets
+  sentryDsn: ""
+
+container:
+  ports:
+    # -- HTTP container port (Puma)
+    # @section -- Container
+    http: 3000
+  # -- Container command
+  # @section -- Container
+  command: ["/app/scripts/start.api.sh"]
+  # -- Container arguments
+  # @section -- Container
+  args: []
+
+# -- Readiness probe. `/health` checks the database, so it only gates traffic.
+# @section -- Probes
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# -- Liveness probe. A TCP check so a database outage does not restart the pods.
+# @section -- Probes
+livenessProbe:
+  tcpSocket:
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# -- Startup probe, covers the Rails boot
+# @section -- Probes
+startupProbe:
+  tcpSocket:
+    port: http
+  periodSeconds: 5
+  failureThreshold: 24
+
+migrate:
+  # -- Run `db:prepare` in a Job before each install and upgrade (Helm hook, an Argo CD PreSync hook)
+  # @section -- Database Migration
+  enabled: true
+  # -- Migration command
+  # @section -- Database Migration
+  command: ["/app/scripts/migrate.sh"]
+  # -- Additional Job annotations
+  # @section -- Database Migration
+  annotations: {}
+  # -- Job retries
+  # @section -- Database Migration
+  backoffLimit: 3
+  # -- Seconds before a running migration is stopped
+  # @section -- Database Migration
+  activeDeadlineSeconds: 600
+  # -- Resource requests and limits of the migration Job
+  # @section -- Database Migration
+  resources: {}
+
+serviceAccount:
+  # -- Create a ServiceAccount
+  # @section -- Service Account
+  create: true
+  # -- Automount the ServiceAccount API credentials
+  # @section -- Service Account
+  automount: false
+  # -- Annotations to add to the ServiceAccount
+  # @section -- Service Account
+  annotations: {}
+  # -- ServiceAccount name (generated from fullname if not set, required when `create` is false)
+  # @section -- Service Account
+  name: ""
+
+service:
+  # -- Service type (`ClusterIP`, `NodePort`, `LoadBalancer`)
+  # @section -- Service
+  type: ClusterIP
+  # -- Service port
+  # @section -- Service
+  port: 80
+
+# The front calls the service from the browser, so it needs a public host: an Ingress or an HTTPRoute.
+ingress:
+  # -- Enable Ingress
+  # @section -- Ingress
+  enabled: false
+  # -- Ingress class name
+  # @section -- Ingress
+  className: ""
+  # -- Ingress annotations
+  # @section -- Ingress
+  annotations: {}
+  # -- Ingress hosts, each with its `paths` (default `/`)
+  # @section -- Ingress
+  hosts: []
+  # -- Ingress TLS configuration
+  # @section -- Ingress
+  tls: []
+
+httpRoute:
+  # -- Enable a Gateway API HTTPRoute
+  # @section -- HTTPRoute
+  enabled: false
+  # -- HTTPRoute annotations
+  # @section -- HTTPRoute
+  annotations: {}
+  # -- Parent gateway references
+  # @section -- HTTPRoute
+  parentRefs: []
+  # -- Hostnames to match
+  # @section -- HTTPRoute
+  hostnames: []
+  # -- Routing rules. A rule without `backendRefs` routes to this chart's Service.
+  # @section -- HTTPRoute
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+autoscaling:
+  # -- Enable Horizontal Pod Autoscaler
+  # @section -- Autoscaling
+  enabled: false
+  # -- Minimum replicas
+  # @section -- Autoscaling
+  minReplicas: 1
+  # -- Maximum replicas
+  # @section -- Autoscaling
+  maxReplicas: 3
+  # -- Target CPU utilization percentage
+  # @section -- Autoscaling
+  targetCPUUtilizationPercentage: 80
+
+# -- Additional pod annotations
+# @section -- Pod
+podAnnotations: {}
+# -- Additional pod labels
+# @section -- Pod
+podLabels: {}
+
+# -- Pod-level security context
+# @section -- Pod
+podSecurityContext: {}
+
+# -- Container-level security context
+# @section -- Pod
+securityContext: {}
+
+# -- Extra environment variables (map format, deep-mergeable), on the Deployment and the migration Job
+# @section -- Pod
+extraEnv: {}
+
+# -- Extra envFrom sources, on the Deployment and the migration Job
+# @default -- `[]`
+# @section -- Pod
+extraEnvFrom: []
+
+# -- Resource requests and limits
+# @section -- Pod
+resources: {}
+
+# -- Additional volumes
+# @section -- Pod
+volumes: []
+
+# -- Additional volume mounts
+# @section -- Pod
+volumeMounts: []
+
+# -- Node selector constraints, on the Deployment and the migration Job
+# @section -- Pod
+nodeSelector: {}
+
+# -- Pod tolerations, on the Deployment and the migration Job
+# @section -- Pod
+tolerations: []
+
+# -- Pod affinity rules
+# @section -- Pod
+affinity: {}
+
+# -- Pod topology spread constraints
+# @section -- Pod
+topologySpreadConstraints: []
