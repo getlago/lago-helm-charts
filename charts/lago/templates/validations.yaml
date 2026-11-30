@@ -4,12 +4,27 @@ combination Helm's `condition` field cannot express (a dependency gated on one
 flag that also needs another) fails at template time with a readable message,
 instead of rolling out a pod that crash-loops.
 */}}
-{{- if and .Values.global.streaming_ingestion.walletRefreshConsumer (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.walletRefreshConsumer requires global.streaming_ingestion.enabled: the wallet refresh consumer takes its Kafka connection from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- $si := .Values.global.streaming_ingestion }}
+
+{{- /* Consumers: one shape, streaming ingestion on. */}}
+{{- range $name, $c := $si.consumers }}
+{{- if not (kindIs "map" $c) }}
+{{- fail (printf "global.streaming_ingestion.consumers.%s must be a map, for example {enabled: true, group: ..., topics: [...]}" $name) }}
 {{- end }}
-{{- if and .Values.global.streaming_ingestion.walletAlertsConsumer (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.walletAlertsConsumer requires global.streaming_ingestion.enabled: the wallet alerts consumer and the wallet alerts topic come from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- if and $c.enabled (not $si.enabled) }}
+{{- fail (printf "global.streaming_ingestion.consumers.%s requires global.streaming_ingestion.enabled: the consumer takes its Kafka connection and topics from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" $name) }}
 {{- end }}
-{{- if and .Values.global.streaming_ingestion.productEventsProcessor (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.productEventsProcessor requires global.streaming_ingestion.enabled: the product events processor takes its Kafka connection and topics from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- end }}
+
+{{- /* Flags of chart 2.1.4: refuse an upgrade that would drop their worker. */}}
+{{- range $old, $new := dict "walletRefreshConsumer" "walletRefresh" "productEventsProcessor" "productEvents" }}
+{{- if and (index $si $old) (not (dig "consumers" $new "enabled" false $si)) }}
+{{- fail (printf "global.streaming_ingestion.%s was replaced by global.streaming_ingestion.consumers.%s.enabled: set the new key (you can keep both for one upgrade)" $old $new) }}
+{{- end }}
+{{- end }}
+
+{{- /* lago-api reads this topic in its own Karafka group, which no worker
+       of this chart runs: every Karafka pod is pinned to one group. */}}
+{{- if and (dig "consumers" "productEvents" "enabled" false $si) $si.kafka.topics.productEventsChargedInAdvance }}
+{{- fail "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance has no worker: no pod runs the Karafka group lago_product_events_charged_in_advance_consumer. Leave the topic blank" }}
 {{- end }}

@@ -99,3 +99,40 @@ Create the name of the secret to use
 {{- include "lago-config.fullname" . }}-streaming
 {{- end }}
 {{- end }}
+
+{{/*
+Topic keys that the streaming ConfigMap renders: the `topics` of every
+`global.streaming_ingestion.consumers` entry with `enabled: true`, as a JSON
+list. Fails on a key that `kafka.topics` does not have.
+Takes .Values.global.
+*/}}
+{{- define "lago-config.streaming.topicsOn" -}}
+{{- $si := .streaming_ingestion -}}
+{{- $on := list -}}
+{{- range $name, $c := $si.consumers -}}
+{{- if and (kindIs "map" $c) $c.enabled -}}
+{{- range $c.topics -}}
+{{- if not (hasKey $si.kafka.topics .) -}}
+{{- fail (printf "global.streaming_ingestion.consumers.%s.topics: %q is not a key of global.streaming_ingestion.kafka.topics" $name .) -}}
+{{- end -}}
+{{- $on = append $on . -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- toJson ($on | uniq) -}}
+{{- end -}}
+
+{{/*
+Karafka command that runs only the group of the streaming consumer `.name`
+(`global.streaming_ingestion.consumers.<name>.group`): one consumer per
+process, so each scales and reports on its own.
+Takes (dict "name" <consumer> "context" $).
+*/}}
+{{- define "lago-config.streaming.karafkaCommand" -}}
+{{- $c := dig "streaming_ingestion" "consumers" .name nil .context.Values.global -}}
+{{- $group := and (kindIs "map" $c) $c.group -}}
+{{- if not $group -}}
+{{- fail (printf "karafka.consumer %q needs global.streaming_ingestion.consumers.%s.group" .name .name) -}}
+{{- end -}}
+{{- toJson (list "bundle" "exec" "karafka" "server" "--include_consumer_groups" $group) -}}
+{{- end -}}

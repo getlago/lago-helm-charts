@@ -297,16 +297,68 @@ global:
     # -- Enable streaming ingestion (ClickHouse + Kafka)
     # @section -- Streaming Ingestion
     enabled: false
-    # -- Expose the product events topics in the streaming ConfigMap, so that
-    # the events of product catalog organizations are produced to them. Set by
-    # the umbrella chart alongside the `product-events-processor-worker`.
-    # @section -- Streaming Ingestion
-    productEventsProcessor: false
-    # -- Expose `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in the streaming ConfigMap,
-    # so that wallet changes are produced to the wallet alerts topic. Set by
-    # the umbrella chart alongside the `wallet-alerts-consumer-worker`.
-    # @section -- Streaming Ingestion
-    walletAlertsConsumer: false
+    # Streaming consumers, set by the umbrella chart with their workers: name
+    # -> {enabled, group, topics}. The keys in `topics` (keys of
+    # `kafka.topics`) render in the streaming ConfigMap only when a consumer
+    # that lists them is on, because lago-api produces to a topic as soon as
+    # it is set. See the umbrella chart for the full description.
+    consumers:
+      eventsChargedInAdvance:
+        # -- Karafka group of the `events-consumer-worker`. Always on with
+        # streaming ingestion: its topic is a core topic.
+        # @section -- Streaming Ingestion
+        group: lago_events_charged_in_advance_consumer
+      walletRefresh:
+        # -- Run the Karafka `WalletRefreshTriggersConsumer`
+        # (`wallet-refresh-consumer-worker`)
+        # @section -- Streaming Ingestion
+        enabled: false
+        # -- Karafka group of the wallet refresh consumer
+        # @section -- Streaming Ingestion
+        group: lago_wallet_refresh_triggers_consumer
+        # -- Topic keys that the wallet refresh consumer reads
+        # @section -- Streaming Ingestion
+        topics: [realtimeUsageTriggers]
+      walletAlerts:
+        # -- Run the Karafka `WalletAlertsConsumer`
+        # (`wallet-alerts-consumer-worker`), so that the wallet alerts of the
+        # organizations on realtime usage are evaluated from Kafka instead of
+        # the `ProcessWalletAlertsJob`. Create the topic first (see
+        # `createTopics.enabled`).
+        # @section -- Streaming Ingestion
+        enabled: false
+        # -- Karafka group of the wallet alerts consumer
+        # @section -- Streaming Ingestion
+        group: lago_wallet_alerts_consumer
+        # -- Topic keys that the wallet alerts consumer reads
+        # @section -- Streaming Ingestion
+        topics: [walletAlerts]
+      usageAttribution:
+        # -- Run the Karafka `UsageAttributionValuesConsumer`
+        # (`usage-attribution-consumer-worker`), so that the events processor
+        # reports the usage attribution values
+        # @section -- Streaming Ingestion
+        enabled: false
+        # -- Karafka group of the usage attribution consumer
+        # @section -- Streaming Ingestion
+        group: lago_usage_attribution_values_consumer
+        # -- Topic keys that the usage attribution consumer reads
+        # @section -- Streaming Ingestion
+        topics: [usageAttributionValues]
+      productEvents:
+        # -- Run the events processor's product events pipeline
+        # (`product-events-processor-worker`), so that the events of product
+        # catalog organizations are enriched. Not a Karafka consumer: no
+        # `group`.
+        # @section -- Streaming Ingestion
+        enabled: false
+        # -- Topic keys of the product events pipeline
+        # @section -- Streaming Ingestion
+        topics:
+          - productEventsRaw
+          - productEventsEnriched
+          - productEventsDeadLetter
+          - productEventsChargedInAdvance
     # -- Name of an existing ConfigMap for streaming config
     # @section -- Streaming Ingestion
     configmap: ""
@@ -433,6 +485,13 @@ global:
         # -- Kafka topic for wallet alerts evaluation
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: wallet_alerts
+        # -- Kafka topic of the realtime usage triggers that refresh wallets
+        # @section -- Streaming Ingestion / Kafka
+        realtimeUsageTriggers: realtime_usage_triggers
+        # -- Kafka topic on which the events processor reports the usage
+        # attribution values (account tree) to lago-api
+        # @section -- Streaming Ingestion / Kafka
+        usageAttributionValues: usage_attribution_values
         # -- Kafka topic for activity logs
         # @section -- Streaming Ingestion / Kafka
         activityLogs: activity_logs
