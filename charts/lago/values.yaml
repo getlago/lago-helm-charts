@@ -362,40 +362,6 @@ global:
     # -- Enable streaming ingestion (ClickHouse + Kafka)
     # @section -- Streaming Ingestion
     enabled: false
-    # -- Run the Karafka `WalletRefreshTriggersConsumer`
-    # (`wallet-refresh-consumer-worker`) on the realtime usage triggers topic.
-    # Lives here, not on the subchart, because the worker is useless without
-    # `enabled` above: the Kafka connection comes from the streaming
-    # ConfigMap/Secret, which only the streaming gate attaches.
-    # @section -- Streaming Ingestion
-    walletRefreshConsumer: false
-    # -- Run the events processor's product events pipeline
-    # (`product-events-processor-worker`), which enriches the events of
-    # product catalog organizations, and expose the product events topics to
-    # every Lago workload: lago-api produces to them as soon as they are set.
-    # Lives here for the same reason as `walletRefreshConsumer`: its Kafka
-    # connection and topics come from the streaming ConfigMap/Secret.
-    # @section -- Streaming Ingestion
-    productEventsProcessor: false
-    # -- Run the Karafka `WalletAlertsConsumer` (`wallet-alerts-consumer-worker`)
-    # and expose `LAGO_KAFKA_WALLET_ALERTS_TOPIC` to every Lago workload, so
-    # that the wallet alerts of the organizations on realtime usage are
-    # evaluated from Kafka instead of the `ProcessWalletAlertsJob`. Lives here
-    # for the same reason as `walletRefreshConsumer`. Create the
-    # `kafka.topics.walletAlerts` topic before turning it on (see
-    # `createTopics.enabled`). The pods read the topic through `envFrom`, so
-    # restart the Lago pods after a change (Stakater Reloader does it when it
-    # watches the streaming ConfigMap). To turn it off without dropping the
-    # alerts still in the topic: (1) keep the `wallet-alerts-consumer-worker`
-    # Deployment (with plain Helm, annotate it with
-    # `helm.sh/resource-policy=keep`; Argo CD without prune keeps it) and set
-    # `LAGO_KAFKA_WALLET_ALERTS_TOPIC` on it directly, so that a restart still
-    # finds the topic; (2) set this to false, upgrade and restart the other
-    # Lago pods, so that none produces to the topic any more; (3) wait for the
-    # lag of the `lago_wallet_alerts_consumer` group to reach 0; (4) delete the
-    # Deployment, then the consumer group.
-    # @section -- Streaming Ingestion
-    walletAlertsConsumer: false
     # -- Name of an existing ConfigMap for streaming config
     # @section -- Streaming Ingestion
     configmap: ""
@@ -459,22 +425,36 @@ global:
         # -- Kafka topic for raw events
         # @section -- Streaming Ingestion / Kafka
         eventsRaw: events_raw
-        # -- Kafka topic for raw product events
+        # -- Kafka topic for raw product events. Optional: blank (the default) turns the
+        # product events off. lago-api produces to it as soon as it is set, so set it
+        # with `product-events-processor-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
-        productEventsRaw: product_events_raw
-        # -- Kafka topic for enriched product events
+        productEventsRaw: ""
+        # -- Kafka topic for enriched product events. Required by the product events processor
         # @section -- Streaming Ingestion / Kafka
-        productEventsEnriched: product_events_enriched
-        # -- Kafka topic for dead-letter product events
+        productEventsEnriched: ""
+        # -- Kafka topic for dead-letter product events. Required by the product events processor
         # @section -- Streaming Ingestion / Kafka
-        productEventsDeadLetter: product_events_dead_letter
+        productEventsDeadLetter: ""
         # -- Kafka topic for product events charged in advance. Optional: blank (the default)
-        # charges no product event in advance
+        # charges no product event in advance. Its Karafka group
+        # `lago_product_events_charged_in_advance_consumer` must be in the
+        # `events-consumer-worker` command
         # @section -- Streaming Ingestion / Kafka
         productEventsChargedInAdvance: ""
-        # -- Kafka topic for wallet alerts evaluation
+        # -- Kafka topic for wallet alerts evaluation. Optional: blank (the default) keeps
+        # the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
+        # set it with `wallet-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
-        walletAlerts: wallet_alerts
+        walletAlerts: ""
+        # -- Kafka topic for realtime usage triggers, produced outside this chart. Optional:
+        # set it with `wallet-refresh-consumer-worker.enabled`
+        # @section -- Streaming Ingestion / Kafka
+        realtimeUsageTriggers: ""
+        # -- Kafka topic for usage attribution values, produced by the events processor.
+        # Optional: set it with `usage-attribution-consumer-worker.enabled`
+        # @section -- Streaming Ingestion / Kafka
+        usageAttributionValues: ""
         # -- Kafka topic for activity logs
         # @section -- Streaming Ingestion / Kafka
         activityLogs: activity_logs
@@ -1114,26 +1094,27 @@ events-consumer-worker:
     # @section -- Events Consumer Worker
     enabled: false
   container:
-    # -- Events consumer entrypoint command
+    # -- Karafka server pinned to the `lago_events_charged_in_advance_consumer` group. lago-api fixes the
+    # group name in `karafka.rb`; Karafka refuses to boot with a group it does
+    # not know, so a wrong name fails at start. To also consume
+    # `kafka.topics.productEventsChargedInAdvance`, append
+    # `,lago_product_events_charged_in_advance_consumer` to the last argument.
     # @section -- Events Consumer Worker
-    command: ["./scripts/start.events.consumer.sh"]
+    command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_events_charged_in_advance_consumer"]
     # -- Container ports (none needed)
     # @section -- Events Consumer Worker
     ports: []
-  # -- Blanks the wallet alerts topic inherited from the streaming ConfigMap,
-  # so this pod does not join the wallet alerts consumer group. The events
-  # consumer only enqueues jobs, it never produces wallet alerts itself.
-  # @section -- Events Consumer Worker
-  extraEnv:
-    LAGO_KAFKA_WALLET_ALERTS_TOPIC: ""
 
-# -- Wallet refresh consumer worker subchart overrides (lago-rails, conditional
-# on `global.streaming_ingestion.walletRefreshConsumer`). Runs the Karafka
-# `WalletRefreshTriggersConsumer` on the realtime usage triggers topic; the
-# Kafka settings come from the streaming ConfigMap/Secret.
+# -- Wallet Refresh consumer worker subchart overrides (lago-rails). Runs the Karafka
+# `WalletRefreshTriggersConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the
+# topic come from the streaming ConfigMap/Secret.
 # @default -- See child values
 # @section -- Wallet Refresh Consumer Worker
 wallet-refresh-consumer-worker:
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and
+  # `global.streaming_ingestion.kafka.topics.realtimeUsageTriggers`
+  # @section -- Wallet Refresh Consumer Worker
+  enabled: false
   # -- Override the wallet-refresh-consumer-worker subchart release name
   # @section -- Wallet Refresh Consumer Worker
   nameOverride: lago-wallet-refresh-consumer-worker
@@ -1157,29 +1138,30 @@ wallet-refresh-consumer-worker:
     # @section -- Wallet Refresh Consumer Worker
     enabled: false
   container:
-    # -- Karafka consumer entrypoint command, restricted to the wallet refresh
-    # consumer group. The pod keeps the wallet alerts topic, as it produces
-    # wallet alerts when it refreshes a wallet, but must not consume them.
+    # -- Karafka server pinned to the `lago_wallet_refresh_triggers_consumer` group. lago-api fixes the
+    # group name in `karafka.rb`; Karafka refuses to boot with a group it does
+    # not know, so a wrong name fails at start.
     # @section -- Wallet Refresh Consumer Worker
     command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_wallet_refresh_triggers_consumer"]
     # -- Container ports (none needed)
     # @section -- Wallet Refresh Consumer Worker
     ports: []
-  # -- Routes Karafka to the wallet refresh consumer only: sets the realtime
-  # usage triggers topic and blanks the charged-in-advance topic inherited from
-  # the streaming ConfigMap, so this pod does not join the events consumer group.
-  # @section -- Wallet Refresh Consumer Worker
-  extraEnv:
-    LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC: realtime_usage_triggers
-    LAGO_KAFKA_EVENTS_CHARGED_IN_ADVANCE_TOPIC: ""
 
-# -- Wallet alerts consumer worker subchart overrides (lago-rails, conditional
-# on `global.streaming_ingestion.walletAlertsConsumer`). Runs the Karafka
-# `WalletAlertsConsumer` on the wallet alerts topic; the Kafka settings and the
+# -- Wallet Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka
+# `WalletAlertsConsumer` on `kafka.topics.walletAlerts`; the Kafka settings and the
 # topic come from the streaming ConfigMap/Secret.
 # @default -- See child values
 # @section -- Wallet Alerts Consumer Worker
 wallet-alerts-consumer-worker:
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and
+  # `global.streaming_ingestion.kafka.topics.walletAlerts`. To turn it off without dropping the alerts still in the topic:
+  # (1) keep the Deployment (with plain Helm, annotate it with
+  # `helm.sh/resource-policy=keep`) and set `LAGO_KAFKA_WALLET_ALERTS_TOPIC` on it
+  # directly; (2) blank the topic, upgrade and restart the other Lago pods, so that
+  # none produces to it; (3) wait for the lag of `lago_wallet_alerts_consumer` to
+  # reach 0; (4) set this to false, then delete the consumer group
+  # @section -- Wallet Alerts Consumer Worker
+  enabled: false
   # -- Override the wallet-alerts-consumer-worker subchart release name
   # @section -- Wallet Alerts Consumer Worker
   nameOverride: lago-wallet-alerts-consumer-worker
@@ -1203,19 +1185,56 @@ wallet-alerts-consumer-worker:
     # @section -- Wallet Alerts Consumer Worker
     enabled: false
   container:
-    # -- Karafka consumer entrypoint command (same as the events consumer)
+    # -- Karafka server pinned to the `lago_wallet_alerts_consumer` group. lago-api fixes the
+    # group name in `karafka.rb`; Karafka refuses to boot with a group it does
+    # not know, so a wrong name fails at start.
     # @section -- Wallet Alerts Consumer Worker
-    command: ["./scripts/start.events.consumer.sh"]
+    command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_wallet_alerts_consumer"]
     # -- Container ports (none needed)
     # @section -- Wallet Alerts Consumer Worker
     ports: []
-  # -- Routes Karafka to the wallet alerts consumer only: blanks the
-  # charged-in-advance topics inherited from the streaming ConfigMap, so this
-  # pod does not join the events or product events consumer groups.
-  # @section -- Wallet Alerts Consumer Worker
-  extraEnv:
-    LAGO_KAFKA_EVENTS_CHARGED_IN_ADVANCE_TOPIC: ""
-    LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC: ""
+
+# -- Usage Attribution consumer worker subchart overrides (lago-rails). Runs the Karafka
+# `UsageAttributionValuesConsumer` on `kafka.topics.usageAttributionValues`; the Kafka settings and the
+# topic come from the streaming ConfigMap/Secret.
+# @default -- See child values
+# @section -- Usage Attribution Consumer Worker
+usage-attribution-consumer-worker:
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and
+  # `global.streaming_ingestion.kafka.topics.usageAttributionValues`
+  # @section -- Usage Attribution Consumer Worker
+  enabled: false
+  # -- Override the usage-attribution-consumer-worker subchart release name
+  # @section -- Usage Attribution Consumer Worker
+  nameOverride: lago-usage-attribution-consumer-worker
+  config:
+    # -- Disable nested config (uses parent config subchart)
+    # @section -- Usage Attribution Consumer Worker
+    enabled: false
+    # -- Config subchart name override
+    # @section -- Usage Attribution Consumer Worker
+    nameOverride: lago-config
+  # -- Liveness probe (disabled for workers)
+  # @section -- Usage Attribution Consumer Worker
+  livenessProbe:
+    enabled: false
+  # -- Readiness probe (disabled for workers)
+  # @section -- Usage Attribution Consumer Worker
+  readinessProbe:
+    enabled: false
+  service:
+    # -- Disable service (no inbound traffic)
+    # @section -- Usage Attribution Consumer Worker
+    enabled: false
+  container:
+    # -- Karafka server pinned to the `lago_usage_attribution_values_consumer` group. lago-api fixes the
+    # group name in `karafka.rb`; Karafka refuses to boot with a group it does
+    # not know, so a wrong name fails at start.
+    # @section -- Usage Attribution Consumer Worker
+    command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_usage_attribution_values_consumer"]
+    # -- Container ports (none needed)
+    # @section -- Usage Attribution Consumer Worker
+    ports: []
 
 # -- Events processor worker subchart overrides (conditional on `global.streaming_ingestion.enabled`)
 # @default -- See child values
@@ -1232,13 +1251,17 @@ events-processor-worker:
     # @section -- Events Processor Worker
     nameOverride: lago-config
 
-# -- Product events processor worker subchart overrides (lago-events-processor-worker,
-# conditional on `global.streaming_ingestion.productEventsProcessor`). Same image as
-# the events processor, running its product events pipeline in its own deployment so
-# a product events failure or backlog never holds back subscription events.
+# -- Product events processor worker subchart overrides (lago-events-processor-worker).
+# Same image as the events processor, running its product events pipeline in its own
+# deployment so a product events failure or backlog never holds back subscription events.
 # @default -- See child values
 # @section -- Product Events Processor Worker
 product-events-processor-worker:
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and the
+  # `productEventsRaw`, `productEventsEnriched` and `productEventsDeadLetter` topics
+  # in `global.streaming_ingestion.kafka.topics`
+  # @section -- Product Events Processor Worker
+  enabled: false
   # -- Override the product-events-processor-worker subchart release name
   # @section -- Product Events Processor Worker
   nameOverride: lago-product-events-processor-worker

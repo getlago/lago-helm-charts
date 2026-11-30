@@ -95,22 +95,36 @@ global:
         # -- Kafka topic for raw events
         # @section -- Streaming Ingestion / Kafka
         eventsRaw: events_raw
-        # -- Kafka topic for raw product events
+        # -- Kafka topic for raw product events. Optional: blank (the default) turns the
+        # product events off. lago-api produces to it as soon as it is set, so set it
+        # with `product-events-processor-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
-        productEventsRaw: product_events_raw
-        # -- Kafka topic for enriched product events
+        productEventsRaw: ""
+        # -- Kafka topic for enriched product events. Required by the product events processor
         # @section -- Streaming Ingestion / Kafka
-        productEventsEnriched: product_events_enriched
-        # -- Kafka topic for dead-letter product events
+        productEventsEnriched: ""
+        # -- Kafka topic for dead-letter product events. Required by the product events processor
         # @section -- Streaming Ingestion / Kafka
-        productEventsDeadLetter: product_events_dead_letter
+        productEventsDeadLetter: ""
         # -- Kafka topic for product events charged in advance. Optional: blank (the default)
-        # charges no product event in advance
+        # charges no product event in advance. Its Karafka group
+        # `lago_product_events_charged_in_advance_consumer` must be in the
+        # `events-consumer-worker` command
         # @section -- Streaming Ingestion / Kafka
         productEventsChargedInAdvance: ""
-        # -- Kafka topic for wallet alerts evaluation
+        # -- Kafka topic for wallet alerts evaluation. Optional: blank (the default) keeps
+        # the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
+        # set it with `wallet-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
-        walletAlerts: wallet_alerts
+        walletAlerts: ""
+        # -- Kafka topic for realtime usage triggers, produced outside this chart. Optional:
+        # set it with `wallet-refresh-consumer-worker.enabled`
+        # @section -- Streaming Ingestion / Kafka
+        realtimeUsageTriggers: ""
+        # -- Kafka topic for usage attribution values, produced by the events processor.
+        # Optional: set it with `usage-attribution-consumer-worker.enabled`
+        # @section -- Streaming Ingestion / Kafka
+        usageAttributionValues: ""
         # -- Kafka topic for activity logs
         # @section -- Streaming Ingestion / Kafka
         activityLogs: activity_logs
