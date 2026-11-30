@@ -42,8 +42,9 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
+| karafka.consumer | string | `""` | include_consumer_groups` and the `group` of that entry. |
 | container.name | string | `""` | Override the container name (defaults to chart fullname) |
-| container.command | list | `["./scripts/start.api.sh"]` | Container entrypoint command |
+| container.command | list | `["./scripts/start.api.sh"]` | Container entrypoint command. Ignored when `karafka.consumer` is set. |
 | container.args | list | `[]` | Container command arguments |
 | container.ports.http | int | `3000` | HTTP container port |
 

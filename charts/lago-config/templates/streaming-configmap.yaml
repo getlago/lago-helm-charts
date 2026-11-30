@@ -30,21 +30,23 @@ data:
   LAGO_KAFKA_EVENTS_CHARGED_IN_ADVANCE_TOPIC: {{ $kafka.topics.eventsChargedInAdvance }}
   LAGO_KAFKA_EVENTS_DEAD_LETTER_TOPIC: {{ $kafka.topics.eventsDeadLetter }}
   LAGO_KAFKA_RAW_EVENTS_TOPIC: {{ $kafka.topics.eventsRaw }}
-  {{- /* lago-api produces product events as soon as the raw topic is set,
-         so only expose the topics once the processor that reads them is
-         deployed. */}}
-  {{- if .Values.global.streaming_ingestion.productEventsProcessor }}
-  LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC: {{ $kafka.topics.productEventsRaw }}
-  LAGO_KAFKA_PRODUCT_ENRICHED_EVENTS_TOPIC: {{ $kafka.topics.productEventsEnriched }}
-  LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC: {{ $kafka.topics.productEventsDeadLetter }}
-  {{- with $kafka.topics.productEventsChargedInAdvance }}
-  LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC: {{ . }}
+  {{- /* Optional topics: a key renders only when an enabled entry of
+         global.streaming_ingestion.consumers lists it, because lago-api and
+         the events processor produce to a topic as soon as its key is set.
+         The env names are fixed by lago-api. */}}
+  {{- $on := include "lago-config.streaming.topicsOn" .Values.global | fromJsonArray }}
+  {{- range list
+    (list "productEventsRaw" "LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC")
+    (list "productEventsEnriched" "LAGO_KAFKA_PRODUCT_ENRICHED_EVENTS_TOPIC")
+    (list "productEventsDeadLetter" "LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC")
+    (list "productEventsChargedInAdvance" "LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC")
+    (list "walletAlerts" "LAGO_KAFKA_WALLET_ALERTS_TOPIC")
+    (list "realtimeUsageTriggers" "LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC")
+    (list "usageAttributionValues" "LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC") }}
+  {{- $topic := index $kafka.topics (first .) }}
+  {{- if and (has (first .) $on) $topic }}
+  {{ last . }}: {{ $topic }}
   {{- end }}
-  {{- end }}
-  {{- /* lago-api produces wallet alerts as soon as the topic is set, so only
-         expose it once the consumer that reads it is deployed. */}}
-  {{- if .Values.global.streaming_ingestion.walletAlertsConsumer }}
-  LAGO_KAFKA_WALLET_ALERTS_TOPIC: {{ $kafka.topics.walletAlerts }}
   {{- end }}
   {{- with $kafka.saslMechanisms }}
   LAGO_KAFKA_SCRAM_ALGORITHM: {{ $kafka.saslMechanisms }}

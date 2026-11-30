@@ -192,9 +192,22 @@ A Helm chart for Kubernetes
 |-----|------|---------|-------------|
 | global.streaming_ingestion.configmap | string | `""` | Name of an existing ConfigMap for streaming config |
 | global.streaming_ingestion.enabled | bool | `false` | Enable streaming ingestion (ClickHouse + Kafka) |
-| global.streaming_ingestion.productEventsProcessor | bool | `false` | Expose the product events topics in the streaming ConfigMap, so that the events of product catalog organizations are produced to them. Set by the umbrella chart alongside the `product-events-processor-worker`. |
+| global.streaming_ingestion.consumers.eventsChargedInAdvance.group | string | `"lago_events_charged_in_advance_consumer"` | Karafka group of the `events-consumer-worker`. Always on with streaming ingestion: its topic is a core topic. |
+| global.streaming_ingestion.consumers.productEvents.enabled | bool | `false` | Run the events processor's product events pipeline (`product-events-processor-worker`), so that the events of product catalog organizations are enriched. Not a Karafka consumer: no `group`. |
+| global.streaming_ingestion.consumers.productEvents.topics | list | `["productEventsRaw","productEventsEnriched","productEventsDeadLetter","productEventsChargedInAdvance"]` | Topic keys of the product events pipeline |
+| global.streaming_ingestion.consumers.usageAlerts.enabled | bool | `false` | Run the Karafka `SubscriptionUsageAlertsConsumer` (`usage-alerts-consumer-worker`), so that the usage alerts are evaluated seconds after their usage buckets land |
+| global.streaming_ingestion.consumers.usageAlerts.group | string | `"lago_usage_alerts_consumer"` | Karafka group of the usage alerts consumer |
+| global.streaming_ingestion.consumers.usageAlerts.topics | list | `["realtimeUsageTriggers"]` | Topic keys that the usage alerts consumer reads |
+| global.streaming_ingestion.consumers.usageAttribution.enabled | bool | `false` | Run the Karafka `UsageAttributionValuesConsumer` (`usage-attribution-consumer-worker`), so that the events processor reports the usage attribution values |
+| global.streaming_ingestion.consumers.usageAttribution.group | string | `"lago_usage_attribution_values_consumer"` | Karafka group of the usage attribution consumer |
+| global.streaming_ingestion.consumers.usageAttribution.topics | list | `["usageAttributionValues"]` | Topic keys that the usage attribution consumer reads |
+| global.streaming_ingestion.consumers.walletAlerts.enabled | bool | `false` | Run the Karafka `WalletAlertsConsumer` (`wallet-alerts-consumer-worker`), so that the wallet alerts of the organizations on realtime usage are evaluated from Kafka instead of the `ProcessWalletAlertsJob`. Create the topic first (see `createTopics.enabled`). |
+| global.streaming_ingestion.consumers.walletAlerts.group | string | `"lago_wallet_alerts_consumer"` | Karafka group of the wallet alerts consumer |
+| global.streaming_ingestion.consumers.walletAlerts.topics | list | `["walletAlerts"]` | Topic keys that the wallet alerts consumer reads |
+| global.streaming_ingestion.consumers.walletRefresh.enabled | bool | `false` | Run the Karafka `WalletRefreshTriggersConsumer` (`wallet-refresh-consumer-worker`) |
+| global.streaming_ingestion.consumers.walletRefresh.group | string | `"lago_wallet_refresh_triggers_consumer"` | Karafka group of the wallet refresh consumer |
+| global.streaming_ingestion.consumers.walletRefresh.topics | list | `["realtimeUsageTriggers"]` | Topic keys that the wallet refresh consumer reads |
 | global.streaming_ingestion.secret | string | `""` | Name of an existing Secret for streaming credentials |
-| global.streaming_ingestion.walletAlertsConsumer | bool | `false` | Expose `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in the streaming ConfigMap, so that wallet changes are produced to the wallet alerts topic. Set by the umbrella chart alongside the `wallet-alerts-consumer-worker`. |
 
 ### Streaming Ingestion / Kafka
 
@@ -219,8 +232,10 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `"product_events_dead_letter"` | Kafka topic for dead-letter product events |
 | global.streaming_ingestion.kafka.topics.productEventsEnriched | string | `"product_events_enriched"` | Kafka topic for enriched product events |
 | global.streaming_ingestion.kafka.topics.productEventsRaw | string | `"product_events_raw"` | Kafka topic for raw product events |
+| global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `"realtime_usage_triggers"` | Kafka topic of the realtime usage triggers that refresh wallets |
 | global.streaming_ingestion.kafka.topics.securityLogs | string | `"security_logs"` | Kafka topic for security logs |
 | global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures) |
+| global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `"usage_attribution_values"` | Kafka topic on which the events processor reports the usage attribution values (account tree) to lago-api |
 | global.streaming_ingestion.kafka.topics.walletAlerts | string | `"wallet_alerts"` | Kafka topic for wallet alerts evaluation |
 | global.streaming_ingestion.kafka.username | string | `""` | Kafka username (not required when using an external secret) |
 
