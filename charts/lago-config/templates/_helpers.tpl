@@ -114,6 +114,7 @@ with streaming ingestion; the others are switched by
   "walletRefresh" (dict "group" "lago_wallet_refresh_triggers_consumer" "worker" "wallet-refresh-consumer-worker")
   "walletAlerts" (dict "group" "lago_wallet_alerts_consumer" "worker" "wallet-alerts-consumer-worker")
   "usageAttribution" (dict "group" "lago_usage_attribution_values_consumer" "worker" "usage-attribution-consumer-worker")
+  "usageAlerts" (dict "group" "lago_usage_alerts_consumer" "worker" "usage-alerts-consumer-worker")
   "productEvents" (dict "group" "" "worker" "product-events-processor-worker")
   | toJson -}}
 {{- end -}}

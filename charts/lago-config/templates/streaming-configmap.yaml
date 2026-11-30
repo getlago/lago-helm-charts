@@ -44,7 +44,7 @@ data:
   {{- if include "lago-config.streaming.consumerEnabled" (dict "name" "walletAlerts" "global" .Values.global) }}
   LAGO_KAFKA_WALLET_ALERTS_TOPIC: {{ $kafka.topics.walletAlerts }}
   {{- end }}
-  {{- if include "lago-config.streaming.consumerEnabled" (dict "name" "walletRefresh" "global" .Values.global) }}
+  {{- if or (include "lago-config.streaming.consumerEnabled" (dict "name" "walletRefresh" "global" .Values.global)) (include "lago-config.streaming.consumerEnabled" (dict "name" "usageAlerts" "global" .Values.global)) }}
   LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC: {{ $kafka.topics.realtimeUsageTriggers }}
   {{- end }}
   {{- if include "lago-config.streaming.consumerEnabled" (dict "name" "usageAttribution" "global" .Values.global) }}
