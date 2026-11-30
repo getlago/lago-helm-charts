@@ -50,6 +50,9 @@ dependencies:
 - name: lago-rails
   repository: file://../lago-rails
   version: 2.1.4
+- name: lago-rails
+  repository: file://../lago-rails
+  version: 2.1.4
 - name: lago-events-processor-worker
   repository: file://../lago-events-processor-worker
   version: 2.1.4
@@ -71,5 +74,5 @@ dependencies:
 - name: lago-rails
   repository: file://../lago-rails
   version: 2.1.4
-digest: sha256:3513151e36ab3a7ac2180b69f9f9c5c513e536bd10ba6e147b7780a24d5b4ad1
-generated: "2026-11-10T11:51:51.743122+01:00"
+digest: sha256:15dffa3a13973a7678e38dceab4558793610a9294d51196c416b3ac358690326
+generated: "2026-11-30T11:38:05.218596169+01:00"

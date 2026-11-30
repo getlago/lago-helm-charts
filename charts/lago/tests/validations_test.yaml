@@ -61,6 +61,14 @@ tests:
       - failedTemplate:
           errorMessage: "global.streaming_ingestion.consumers.usageAttribution requires global.streaming_ingestion.enabled: the consumer takes its Kafka connection and topics from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on"
 
+  - it: refuses the usage alerts consumer when streaming ingestion is off
+    set:
+      global.streaming_ingestion.enabled: false
+      global.streaming_ingestion.consumers.usageAlerts.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.consumers.usageAlerts requires global.streaming_ingestion.enabled: the consumer takes its Kafka connection and topics from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on"
+
   - it: renders nothing once every consumer has streaming ingestion
     set:
       global.streaming_ingestion.enabled: true
@@ -69,6 +77,7 @@ tests:
       global.streaming_ingestion.consumers.walletAlerts.enabled: true
       global.streaming_ingestion.consumers.productEvents.enabled: true
       global.streaming_ingestion.consumers.usageAttribution.enabled: true
+      global.streaming_ingestion.consumers.usageAlerts.enabled: true
     asserts:
       - hasDocuments:
           count: 0
@@ -99,7 +108,7 @@ tests:
       global.streaming_ingestion.consumers.walletAlert.enabled: true
     asserts:
       - failedTemplate:
-          errorMessage: 'global.streaming_ingestion.consumers.walletAlert is not an optional consumer; use one of: productEvents, usageAttribution, walletAlerts, walletRefresh'
+          errorMessage: 'global.streaming_ingestion.consumers.walletAlert is not an optional consumer; use one of: productEvents, usageAlerts, usageAttribution, walletAlerts, walletRefresh'
 
   - it: refuses a switch on the always-on consumer
     set:
@@ -108,7 +117,7 @@ tests:
       global.streaming_ingestion.consumers.eventsChargedInAdvance.enabled: false
     asserts:
       - failedTemplate:
-          errorMessage: 'global.streaming_ingestion.consumers.eventsChargedInAdvance is not an optional consumer; use one of: productEvents, usageAttribution, walletAlerts, walletRefresh'
+          errorMessage: 'global.streaming_ingestion.consumers.eventsChargedInAdvance is not an optional consumer; use one of: productEvents, usageAlerts, usageAttribution, walletAlerts, walletRefresh'
 
   - it: refuses a consumer that is not a map
     set:
