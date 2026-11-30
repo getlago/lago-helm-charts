@@ -90,7 +90,7 @@ tests:
       global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
     asserts:
       - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled: no other pod reads the topic"
+          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled or usage-alerts-consumer-worker.enabled: no other pod reads the topic"
 
   - it: refuses wallet-alerts-consumer-worker without its topic
     set:
@@ -146,6 +146,21 @@ tests:
     set:
       global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
       events-consumer-worker.container.command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_events_charged_in_advance_consumer,lago_product_events_charged_in_advance_consumer"]
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: refuses usage-alerts-consumer-worker without its topic
+    set:
+      usage-alerts-consumer-worker.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "usage-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers"
+
+  - it: accepts the realtimeUsageTriggers topic with the usage alerts worker alone
+    set:
+      usage-alerts-consumer-worker.enabled: true
+      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
     asserts:
       - hasDocuments:
           count: 0

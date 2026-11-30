@@ -9,6 +9,7 @@ the two do not match.
 {{- $walletRefresh := (index .Values "wallet-refresh-consumer-worker").enabled -}}
 {{- $walletAlerts := (index .Values "wallet-alerts-consumer-worker").enabled -}}
 {{- $usageAttribution := (index .Values "usage-attribution-consumer-worker").enabled -}}
+{{- $usageAlerts := (index .Values "usage-alerts-consumer-worker").enabled -}}
 {{- $productEvents := (index .Values "product-events-processor-worker").enabled -}}
 
 {{- /* Flags of chart 2.1.4, replaced by the worker's enabled and its topic. */}}
@@ -19,15 +20,18 @@ the two do not match.
 {{- fail "global.streaming_ingestion.productEventsProcessor is removed: set product-events-processor-worker.enabled and the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter" }}
 {{- end }}
 
-{{- if and (or $walletRefresh $walletAlerts $usageAttribution $productEvents) (not $s.enabled) }}
+{{- if and (or $walletRefresh $walletAlerts $usageAttribution $usageAlerts $productEvents) (not $s.enabled) }}
 {{- fail "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret" }}
 {{- end }}
 
 {{- if and $walletRefresh (not $t.realtimeUsageTriggers) }}
 {{- fail "wallet-refresh-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers" }}
 {{- end }}
-{{- if and $t.realtimeUsageTriggers (not $walletRefresh) }}
-{{- fail "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled: no other pod reads the topic" }}
+{{- if and $usageAlerts (not $t.realtimeUsageTriggers) }}
+{{- fail "usage-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers" }}
+{{- end }}
+{{- if and $t.realtimeUsageTriggers (not (or $walletRefresh $usageAlerts)) }}
+{{- fail "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled or usage-alerts-consumer-worker.enabled: no other pod reads the topic" }}
 {{- end }}
 
 {{- if and $walletAlerts (not $t.walletAlerts) }}

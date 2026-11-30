@@ -217,7 +217,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `""` | Kafka topic for dead-letter product events. Required by the product events processor |
 | global.streaming_ingestion.kafka.topics.productEventsEnriched | string | `""` | Kafka topic for enriched product events. Required by the product events processor |
 | global.streaming_ingestion.kafka.topics.productEventsRaw | string | `""` | Kafka topic for raw product events. Optional: blank (the default) turns the product events off. lago-api produces to it as soon as it is set, so set it with `product-events-processor-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers, produced outside this chart. Optional: set it with `wallet-refresh-consumer-worker.enabled` |
+| global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers, produced outside this chart. Optional: set it with `wallet-refresh-consumer-worker.enabled` or `usage-alerts-consumer-worker.enabled` |
 | global.streaming_ingestion.kafka.topics.securityLogs | string | `"security_logs"` | Kafka topic for security logs |
 | global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures) |
 | global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values, produced by the events processor. Optional: set it with `usage-attribution-consumer-worker.enabled` |

@@ -118,7 +118,8 @@ global:
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: ""
         # -- Kafka topic for realtime usage triggers, produced outside this chart. Optional:
-        # set it with `wallet-refresh-consumer-worker.enabled`
+        # set it with `wallet-refresh-consumer-worker.enabled` or
+        # `usage-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         realtimeUsageTriggers: ""
         # -- Kafka topic for usage attribution values, produced by the events processor.

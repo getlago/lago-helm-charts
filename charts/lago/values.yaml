@@ -448,7 +448,8 @@ global:
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: ""
         # -- Kafka topic for realtime usage triggers, produced outside this chart. Optional:
-        # set it with `wallet-refresh-consumer-worker.enabled`
+        # set it with `wallet-refresh-consumer-worker.enabled` or
+        # `usage-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         realtimeUsageTriggers: ""
         # -- Kafka topic for usage attribution values, produced by the events processor.
@@ -1235,6 +1236,55 @@ usage-attribution-consumer-worker:
     # -- Container ports (none needed)
     # @section -- Usage Attribution Consumer Worker
     ports: []
+
+# -- Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka
+# `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the
+# topic come from the streaming ConfigMap/Secret.
+# @default -- See child values
+# @section -- Usage Alerts Consumer Worker
+usage-alerts-consumer-worker:
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and
+  # `global.streaming_ingestion.kafka.topics.realtimeUsageTriggers`
+  # @section -- Usage Alerts Consumer Worker
+  enabled: false
+  # -- Override the usage-alerts-consumer-worker subchart release name
+  # @section -- Usage Alerts Consumer Worker
+  nameOverride: lago-usage-alerts-consumer-worker
+  config:
+    # -- Disable nested config (uses parent config subchart)
+    # @section -- Usage Alerts Consumer Worker
+    enabled: false
+    # -- Config subchart name override
+    # @section -- Usage Alerts Consumer Worker
+    nameOverride: lago-config
+  # -- Liveness probe (disabled for workers)
+  # @section -- Usage Alerts Consumer Worker
+  livenessProbe:
+    enabled: false
+  # -- Readiness probe (disabled for workers)
+  # @section -- Usage Alerts Consumer Worker
+  readinessProbe:
+    enabled: false
+  service:
+    # -- Disable service (no inbound traffic)
+    # @section -- Usage Alerts Consumer Worker
+    enabled: false
+  container:
+    # -- Karafka server pinned to the `lago_usage_alerts_consumer` group. lago-api fixes the
+    # group name in `karafka.rb`; Karafka refuses to boot with a group it does
+    # not know, so a wrong name fails at start.
+    # @section -- Usage Alerts Consumer Worker
+    command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_usage_alerts_consumer"]
+    # -- Container ports (none needed)
+    # @section -- Usage Alerts Consumer Worker
+    ports: []
+  # -- Draws the usage alerts group in this pod only. The group still skips every
+  # message until the install also sets `LAGO_REALTIME_USAGE_ENABLED: "true"` here,
+  # as for the wallet refresh worker, and each organization has the
+  # `realtime_usage_alerts` flag.
+  # @section -- Usage Alerts Consumer Worker
+  extraEnv:
+    LAGO_REALTIME_USAGE_ALERTS_ENABLED: "true"
 
 # -- Events processor worker subchart overrides (conditional on `global.streaming_ingestion.enabled`)
 # @default -- See child values
