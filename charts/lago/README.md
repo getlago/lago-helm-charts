@@ -273,6 +273,21 @@ A Helm chart for Kubernetes
 | usage-attribution-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
 | usage-attribution-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 
+### Usage Alerts Consumer Worker
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| usage-alerts-consumer-worker | object | See child values | Usage alerts consumer worker subchart overrides (lago-rails, conditional on `global.streaming_ingestion.consumers.usageAlerts.enabled`). Runs the Karafka `SubscriptionUsageAlertsConsumer` on the realtime usage triggers topic; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| usage-alerts-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
+| usage-alerts-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| usage-alerts-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
+| usage-alerts-consumer-worker.extraEnv | object | `{"LAGO_REALTIME_USAGE_ALERTS_ENABLED":"true"}` | Allows the lane in this pod. The lane still skips every message until the install also sets `LAGO_REALTIME_USAGE_ENABLED: "true"` here, as for the wallet refresh worker, and each organization has the `realtime_usage_alerts` flag. |
+| usage-alerts-consumer-worker.karafka.consumer | string | `"usageAlerts"` | Streaming consumer whose Karafka group this pod runs |
+| usage-alerts-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| usage-alerts-consumer-worker.nameOverride | string | `"lago-usage-alerts-consumer-worker"` | Override the usage-alerts-consumer-worker subchart release name |
+| usage-alerts-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| usage-alerts-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+
 ### Events Processor Worker
 
 | Key | Type | Default | Description |

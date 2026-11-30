@@ -201,6 +201,14 @@ tests:
           path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
           value: custom_triggers
 
+  - it: renders the realtime usage triggers topic with the usage alerts consumer alone
+    set:
+      global.streaming_ingestion.consumers.usageAlerts.enabled: true
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
+          value: realtime_usage_triggers
+
   - it: renders the usage attribution topic with the usage attribution consumer
     set:
       global.streaming_ingestion.consumers.usageAttribution.enabled: true

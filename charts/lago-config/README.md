@@ -195,6 +195,9 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.consumers.eventsChargedInAdvance.group | string | `"lago_events_charged_in_advance_consumer"` | Karafka group of the `events-consumer-worker`. Always on with streaming ingestion: its topic is a core topic. |
 | global.streaming_ingestion.consumers.productEvents.enabled | bool | `false` | Run the events processor's product events pipeline (`product-events-processor-worker`), so that the events of product catalog organizations are enriched. Not a Karafka consumer: no `group`. |
 | global.streaming_ingestion.consumers.productEvents.topics | list | `["productEventsRaw","productEventsEnriched","productEventsDeadLetter","productEventsChargedInAdvance"]` | Topic keys of the product events pipeline |
+| global.streaming_ingestion.consumers.usageAlerts.enabled | bool | `false` | Run the Karafka `SubscriptionUsageAlertsConsumer` (`usage-alerts-consumer-worker`), so that the usage alerts are evaluated seconds after their usage buckets land |
+| global.streaming_ingestion.consumers.usageAlerts.group | string | `"lago_usage_alerts_consumer"` | Karafka group of the usage alerts consumer |
+| global.streaming_ingestion.consumers.usageAlerts.topics | list | `["realtimeUsageTriggers"]` | Topic keys that the usage alerts consumer reads |
 | global.streaming_ingestion.consumers.usageAttribution.enabled | bool | `false` | Run the Karafka `UsageAttributionValuesConsumer` (`usage-attribution-consumer-worker`), so that the events processor reports the usage attribution values |
 | global.streaming_ingestion.consumers.usageAttribution.group | string | `"lago_usage_attribution_values_consumer"` | Karafka group of the usage attribution consumer |
 | global.streaming_ingestion.consumers.usageAttribution.topics | list | `["usageAttributionValues"]` | Topic keys that the usage attribution consumer reads |
