@@ -32,6 +32,9 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       serviceAccountName: {{ include "lago-pdf.serviceAccountName" . }}
+      {{- with .Values.gotenberg.terminationGracePeriodSeconds }}
+      terminationGracePeriodSeconds: {{ . }}
+      {{- end }}
       {{- with .Values.gotenberg.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -76,6 +79,10 @@ spec:
           {{- end }}
           {{- with .Values.gotenberg.readinessProbe }}
           readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.gotenberg.lifecycle }}
+          lifecycle:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- with .Values.gotenberg.resources }}
