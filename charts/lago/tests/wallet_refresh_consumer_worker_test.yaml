@@ -1,6 +1,6 @@
-suite: Test wallet-refresh-consumer-worker is gated by its own `enabled`, runs the Karafka server pinned
+suite: Test wallet-refresh-consumer-worker is gated by `global.streaming_ingestion.walletRefreshConsumer`, runs the Karafka server pinned
   to the wallet refresh consumer group and reads its topic from the streaming ConfigMap. The pairing with
-  the topic and with streaming ingestion is covered by validations_test.yaml.
+  streaming ingestion is covered by validations_test.yaml.
 templates:
   - charts/wallet-refresh-consumer-worker/templates/deployment.yaml
 
@@ -50,8 +50,7 @@ tests:
 
   - it: renders the deployment pinned to its consumer group when enabled
     set:
-      wallet-refresh-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: realtimeUsageTriggers_topic
+      global.streaming_ingestion.walletRefreshConsumer: true
     asserts:
       - hasDocuments:
           count: 1

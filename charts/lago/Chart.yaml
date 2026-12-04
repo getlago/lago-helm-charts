@@ -88,27 +88,27 @@ dependencies:
     alias: wallet-refresh-consumer-worker
     version: 2.1.4
     repository: "file://../lago-rails"
-    condition: wallet-refresh-consumer-worker.enabled
+    condition: global.streaming_ingestion.walletRefreshConsumer
   - name: lago-rails
     alias: wallet-alerts-consumer-worker
     version: 2.1.4
     repository: "file://../lago-rails"
-    condition: wallet-alerts-consumer-worker.enabled
+    condition: global.streaming_ingestion.walletAlertsConsumer
   - name: lago-rails
     alias: usage-attribution-consumer-worker
     version: 2.1.4
     repository: "file://../lago-rails"
-    condition: usage-attribution-consumer-worker.enabled
+    condition: global.streaming_ingestion.usageAttributionConsumer
   - name: lago-rails
     alias: usage-alerts-consumer-worker
     version: 2.1.4
     repository: "file://../lago-rails"
-    condition: usage-alerts-consumer-worker.enabled
+    condition: global.streaming_ingestion.usageAlertsConsumer
   - name: lago-rails
     alias: product-charged-in-advance-consumer-worker
     version: 2.1.4
     repository: "file://../lago-rails"
-    condition: product-charged-in-advance-consumer-worker.enabled
+    condition: global.streaming_ingestion.productChargedInAdvanceConsumer
   - name: lago-events-processor-worker
     alias: events-processor-worker
     version: 2.1.4
@@ -118,7 +118,7 @@ dependencies:
     alias: product-events-processor-worker
     version: 2.1.4
     repository: "file://../lago-events-processor-worker"
-    condition: product-events-processor-worker.enabled
+    condition: global.streaming_ingestion.productEventsProcessor
   - name: lago-rails
     alias: alerts-worker
     version: 2.1.4

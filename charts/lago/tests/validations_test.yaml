@@ -1,6 +1,5 @@
 suite: Test the umbrella deploy-time guards in templates/validations.yaml. Each
-  optional streaming consumer is a worker `enabled` and a topic; the guards fail the
-  render when the two do not match.
+  optional streaming consumer is one switch in global.streaming_ingestion.
 templates:
   - templates/validations.yaml
 
@@ -39,152 +38,30 @@ tests:
       - hasDocuments:
           count: 0
 
-  - it: renders nothing when every worker has its topic
+  - it: renders nothing when every switch is on
     set:
-      wallet-refresh-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
-      wallet-alerts-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.walletAlerts: t
-      usage-attribution-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.usageAttributionValues: t
-      product-events-processor-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: t
-      global.streaming_ingestion.kafka.topics.productEventsEnriched: t
-      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: t
-      product-charged-in-advance-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
+      global.streaming_ingestion.walletRefreshConsumer: true
+      global.streaming_ingestion.walletAlertsConsumer: true
+      global.streaming_ingestion.usageAttributionConsumer: true
+      global.streaming_ingestion.usageAlertsConsumer: true
+      global.streaming_ingestion.productEventsProcessor: true
+      global.streaming_ingestion.productChargedInAdvanceConsumer: true
     asserts:
       - hasDocuments:
           count: 0
-
-  - it: refuses the 2.1.4 walletAlertsConsumer flag
-    set:
-      global.streaming_ingestion.walletAlertsConsumer: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.walletAlertsConsumer is removed: set wallet-alerts-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.walletAlerts"
 
   - it: refuses the usage attribution topic in the events consumer env
     set:
       events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC: t
     asserts:
       - failedTemplate:
-          errorMessage: "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set usage-attribution-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.usageAttributionValues"
-
-  - it: refuses the 2.1.4 walletRefreshConsumer flag
-    set:
-      global.streaming_ingestion.walletRefreshConsumer: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.walletRefreshConsumer is removed: set wallet-refresh-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.realtimeUsageTriggers"
-
-  - it: refuses the 2.1.4 productEventsProcessor flag
-    set:
-      global.streaming_ingestion.productEventsProcessor: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.productEventsProcessor is removed: set product-events-processor-worker.enabled and the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter"
+          errorMessage: "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set global.streaming_ingestion.usageAttributionConsumer"
 
   - it: refuses a consumer worker without streaming ingestion
     set:
       global.streaming_ingestion.enabled: false
-      wallet-alerts-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.walletAlerts: t
+      global.streaming_ingestion.walletAlertsConsumer: true
     asserts:
       - failedTemplate:
           errorMessage: "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret"
 
-  - it: refuses wallet-refresh-consumer-worker without its topic
-    set:
-      wallet-refresh-consumer-worker.enabled: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "wallet-refresh-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers"
-
-  - it: refuses the realtimeUsageTriggers topic without wallet-refresh-consumer-worker
-    set:
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled or usage-alerts-consumer-worker.enabled: no other pod reads the topic"
-
-  - it: refuses wallet-alerts-consumer-worker without its topic
-    set:
-      wallet-alerts-consumer-worker.enabled: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "wallet-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.walletAlerts"
-
-  - it: refuses the walletAlerts topic without wallet-alerts-consumer-worker
-    set:
-      global.streaming_ingestion.kafka.topics.walletAlerts: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.walletAlerts requires wallet-alerts-consumer-worker.enabled: lago-api produces to the topic as soon as it is set"
-
-  - it: refuses usage-attribution-consumer-worker without its topic
-    set:
-      usage-attribution-consumer-worker.enabled: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "usage-attribution-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.usageAttributionValues"
-
-  - it: refuses the usageAttributionValues topic without usage-attribution-consumer-worker
-    set:
-      global.streaming_ingestion.kafka.topics.usageAttributionValues: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.usageAttributionValues requires usage-attribution-consumer-worker.enabled: no other pod reads the topic"
-
-  - it: refuses product-events-processor-worker without its topics
-    set:
-      product-events-processor-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "product-events-processor-worker.enabled requires the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter"
-
-  - it: refuses the productEventsRaw topic without product-events-processor-worker
-    set:
-      global.streaming_ingestion.kafka.topics.productEventsRaw: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.productEventsRaw requires product-events-processor-worker.enabled: lago-api produces to the topic as soon as it is set"
-
-  - it: refuses product-charged-in-advance-consumer-worker without its topic
-    set:
-      product-charged-in-advance-consumer-worker.enabled: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "product-charged-in-advance-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance"
-
-  - it: refuses the productEventsChargedInAdvance topic without product-charged-in-advance-consumer-worker
-    set:
-      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
-    asserts:
-      - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires product-charged-in-advance-consumer-worker.enabled: no other pod reads the topic"
-
-  - it: accepts product-charged-in-advance-consumer-worker without the product events processor
-    # The consumer must outlive its producer, so that it can drain the topic.
-    set:
-      product-charged-in-advance-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
-    asserts:
-      - hasDocuments:
-          count: 0
-
-  - it: refuses usage-alerts-consumer-worker without its topic
-    set:
-      usage-alerts-consumer-worker.enabled: true
-    asserts:
-      - failedTemplate:
-          errorMessage: "usage-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers"
-
-  - it: accepts the realtimeUsageTriggers topic with the usage alerts worker alone
-    set:
-      usage-alerts-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
-    asserts:
-      - hasDocuments:
-          count: 0

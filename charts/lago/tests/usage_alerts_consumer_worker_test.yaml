@@ -1,6 +1,6 @@
-suite: Test usage-alerts-consumer-worker is gated by its own `enabled`, runs the Karafka server pinned
+suite: Test usage-alerts-consumer-worker is gated by `global.streaming_ingestion.usageAlertsConsumer`, runs the Karafka server pinned
   to the usage alerts consumer group and reads its topic from the streaming ConfigMap. The pairing with
-  the topic and with streaming ingestion is covered by validations_test.yaml.
+  streaming ingestion is covered by validations_test.yaml.
 templates:
   - charts/usage-alerts-consumer-worker/templates/deployment.yaml
 
@@ -50,8 +50,7 @@ tests:
 
   - it: renders the deployment pinned to its consumer group when enabled
     set:
-      usage-alerts-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: realtimeUsageTriggers_topic
+      global.streaming_ingestion.usageAlertsConsumer: true
     asserts:
       - hasDocuments:
           count: 1
@@ -69,8 +68,7 @@ tests:
 
   - it: draws the usage alerts group in its pod
     set:
-      usage-alerts-consumer-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: realtime_usage_triggers
+      global.streaming_ingestion.usageAlertsConsumer: true
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
