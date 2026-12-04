@@ -292,14 +292,14 @@ global:
         # -- Kafka topic for dead-letter product events. Required by the product events processor
         # @section -- Streaming Ingestion / Kafka
         productEventsDeadLetter: ""
-        # -- Kafka topic for product events charged in advance. Optional: blank (the default)
-        # charges no product event in advance. Its Karafka group
-        # `lago_product_events_charged_in_advance_consumer` must be in the
-        # `events-consumer-worker` command
+        # -- Kafka topic for product events charged in advance, produced by the product events
+        # processor. Optional: blank (the default) charges no product event in advance. Set it
+        # with `product-charged-in-advance-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         productEventsChargedInAdvance: ""
-        # -- Kafka topic for wallet alerts evaluation. Optional: blank (the default) keeps
-        # the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
+        # -- Kafka topic for wallet alerts evaluation, produced by lago-api on each wallet
+        # balance change, the wallet refresh worker included. Optional: blank (the default)
+        # keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
         # set it with `wallet-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: ""

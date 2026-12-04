@@ -51,6 +51,8 @@ tests:
       global.streaming_ingestion.kafka.topics.productEventsRaw: t
       global.streaming_ingestion.kafka.topics.productEventsEnriched: t
       global.streaming_ingestion.kafka.topics.productEventsDeadLetter: t
+      product-charged-in-advance-consumer-worker.enabled: true
+      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
     asserts:
       - hasDocuments:
           count: 0
@@ -149,20 +151,27 @@ tests:
       - failedTemplate:
           errorMessage: "global.streaming_ingestion.kafka.topics.productEventsRaw requires product-events-processor-worker.enabled: lago-api produces to the topic as soon as it is set"
 
-  - it: refuses the productEventsChargedInAdvance topic without its group in the events consumer
+  - it: refuses product-charged-in-advance-consumer-worker without its topic
+    set:
+      product-charged-in-advance-consumer-worker.enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "product-charged-in-advance-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance"
+
+  - it: refuses the productEventsChargedInAdvance topic without product-charged-in-advance-consumer-worker
     set:
       global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
     asserts:
       - failedTemplate:
-          errorMessage: "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires lago_product_events_charged_in_advance_consumer in events-consumer-worker.container.command"
+          errorMessage: "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires product-charged-in-advance-consumer-worker.enabled: no other pod reads the topic"
 
-  - it: accepts the productEventsChargedInAdvance topic with its group in the events consumer
+  - it: refuses product-charged-in-advance-consumer-worker without the product events processor
     set:
+      product-charged-in-advance-consumer-worker.enabled: true
       global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
-      events-consumer-worker.container.command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_events_charged_in_advance_consumer,lago_product_events_charged_in_advance_consumer"]
     asserts:
-      - hasDocuments:
-          count: 0
+      - failedTemplate:
+          errorMessage: "product-charged-in-advance-consumer-worker.enabled requires product-events-processor-worker.enabled: no other pod produces to the topic"
 
   - it: refuses usage-alerts-consumer-worker without its topic
     set:

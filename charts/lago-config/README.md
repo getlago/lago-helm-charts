@@ -213,7 +213,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.eventsEnriched | string | `"events_enriched"` | Kafka topic for enriched events |
 | global.streaming_ingestion.kafka.topics.eventsEnrichedExpanded | string | `"events_enriched_expanded"` | Kafka topic for expanded enriched events |
 | global.streaming_ingestion.kafka.topics.eventsRaw | string | `"events_raw"` | Kafka topic for raw events |
-| global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance | string | `""` | Kafka topic for product events charged in advance. Optional: blank (the default) charges no product event in advance. Its Karafka group `lago_product_events_charged_in_advance_consumer` must be in the `events-consumer-worker` command |
+| global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance | string | `""` | Kafka topic for product events charged in advance, produced by the product events processor. Optional: blank (the default) charges no product event in advance. Set it with `product-charged-in-advance-consumer-worker.enabled` |
 | global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `""` | Kafka topic for dead-letter product events. Required by the product events processor |
 | global.streaming_ingestion.kafka.topics.productEventsEnriched | string | `""` | Kafka topic for enriched product events. Required by the product events processor |
 | global.streaming_ingestion.kafka.topics.productEventsRaw | string | `""` | Kafka topic for raw product events. Optional: blank (the default) turns the product events off. lago-api produces to it as soon as it is set, so set it with `product-events-processor-worker.enabled` |
@@ -221,7 +221,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.securityLogs | string | `"security_logs"` | Kafka topic for security logs |
 | global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures) |
 | global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values, produced by the events processor. Optional: set it with `usage-attribution-consumer-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled` |
+| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation, produced by lago-api on each wallet balance change, the wallet refresh worker included. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled` |
 | global.streaming_ingestion.kafka.username | string | `""` | Kafka username (not required when using an external secret) |
 
 ### URLs

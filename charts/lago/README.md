@@ -27,6 +27,7 @@ A Helm chart for Kubernetes
 | file://../lago-rails | wallets-worker(lago-rails) | 0.6.0 |
 | file://../lago-rails | usage-attribution-consumer-worker(lago-rails) | 2.1.4 |
 | file://../lago-rails | usage-alerts-consumer-worker(lago-rails) | 2.1.4 |
+| file://../lago-rails | product-charged-in-advance-consumer-worker(lago-rails) | 2.1.4 |
 
 ## Values
 
@@ -230,8 +231,23 @@ A Helm chart for Kubernetes
 | events-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
 | events-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
 | events-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
-| events-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. To also consume `kafka.topics.productEventsChargedInAdvance`, append `,lago_product_events_charged_in_advance_consumer` to the last argument. |
+| events-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | events-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
+
+### Product Events Charged In Advance Consumer Worker
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| product-charged-in-advance-consumer-worker | object | See child values | Product Events Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| product-charged-in-advance-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
+| product-charged-in-advance-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| product-charged-in-advance-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_product_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
+| product-charged-in-advance-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
+| product-charged-in-advance-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled`, `product-events-processor-worker.enabled` and `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance` |
+| product-charged-in-advance-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| product-charged-in-advance-consumer-worker.nameOverride | string | `"lago-product-charged-in-advance-consumer-worker"` | Override the product-charged-in-advance-consumer-worker subchart release name |
+| product-charged-in-advance-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| product-charged-in-advance-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 
 ### Wallet Refresh Consumer Worker
 
