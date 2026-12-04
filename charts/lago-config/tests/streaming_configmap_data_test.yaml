@@ -113,9 +113,7 @@ tests:
   # ============================================================================
   # Optional topics: each key renders only when its switch is on
   # ============================================================================
-  - it: renders no optional topic by default, even when its name is set
-    set:
-      global.streaming_ingestion.kafka.topics.walletAlerts: custom_walletAlerts
+  - it: renders no optional topic by default
     asserts:
       - notExists:
           path: data.LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC
@@ -190,3 +188,17 @@ tests:
       - equal:
           path: data.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC
           value: usage_attribution_values
+
+  - it: refuses a set optional topic with its switch off
+    set:
+      global.streaming_ingestion.kafka.topics.walletAlerts: custom_walletAlerts
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.walletAlerts requires global.streaming_ingestion.walletAlertsConsumer: without it the topic is not in the streaming ConfigMap"
+
+  - it: refuses the realtime usage triggers topic with both switches off
+    set:
+      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires global.streaming_ingestion.walletRefreshConsumer or usageAlertsConsumer: without it the topic is not in the streaming ConfigMap"

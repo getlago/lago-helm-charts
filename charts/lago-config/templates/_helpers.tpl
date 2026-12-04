@@ -104,6 +104,7 @@ Create the name of the secret to use
 The Kafka topics of the streaming ConfigMap, as JSON: env var => topic name.
 A blank topic key uses the key in snake_case. An optional topic is in the map
 only when its switch is on, because lago-api produces to a topic it can see.
+A set optional topic with its switch off fails the render.
 */}}
 {{- define "lago-config.streaming.topics" -}}
 {{- $s := .Values.global.streaming_ingestion -}}
@@ -133,6 +134,19 @@ only when its switch is on, because lago-api produces to a topic it can see.
 {{- end }}
 {{- if $s.usageAttributionConsumer }}
 {{- $_ := set $keys "LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC" "usageAttributionValues" }}
+{{- end }}
+{{- $switches := dict
+  "productEventsRaw" "productEventsProcessor"
+  "productEventsEnriched" "productEventsProcessor"
+  "productEventsDeadLetter" "productEventsProcessor"
+  "productEventsChargedInAdvance" "productChargedInAdvanceConsumer"
+  "walletAlerts" "walletAlertsConsumer"
+  "realtimeUsageTriggers" "walletRefreshConsumer or usageAlertsConsumer"
+  "usageAttributionValues" "usageAttributionConsumer" -}}
+{{- range $key, $switch := $switches }}
+{{- if and (get $t $key) (not (has $key (values $keys))) }}
+{{- fail (printf "global.streaming_ingestion.kafka.topics.%s requires global.streaming_ingestion.%s: without it the topic is not in the streaming ConfigMap" $key $switch) }}
+{{- end }}
 {{- end }}
 {{- $out := dict -}}
 {{- range $env, $key := $keys }}

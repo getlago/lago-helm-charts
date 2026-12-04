@@ -286,7 +286,7 @@ global:
         apiLogs: ""
         # -- Kafka topic for security logs. Blank uses `security_logs`
         # @section -- Streaming Ingestion / Kafka
-        securityLogs: ""
+        securityLogs: securityLogs
         # Produced by the events processor
         # -- Kafka topic for enriched events. Blank uses `events_enriched`
         # @section -- Streaming Ingestion / Kafka
