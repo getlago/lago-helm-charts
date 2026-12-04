@@ -1,5 +1,5 @@
 suite: Test product-events-processor-worker subchart is gated by
-  product-events-processor-worker.enabled and runs the events processor's
+  global.streaming_ingestion.productEventsProcessor and runs the events processor's
   product events pipeline in its own Deployment, next to events-processor-worker. The
   pairing with global.streaming_ingestion.enabled is enforced in
   templates/validations.yaml and covered by validations_test.yaml.
@@ -38,10 +38,7 @@ set:
 tests:
   - it: renders its own deployment when enabled
     set:
-      product-events-processor-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: product_events_raw
-      global.streaming_ingestion.kafka.topics.productEventsEnriched: product_events_enriched
-      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: product_events_dead_letter
+      global.streaming_ingestion.productEventsProcessor: true
     asserts:
       - hasDocuments:
           count: 1
@@ -57,10 +54,7 @@ tests:
 
   - it: selects the product events pipeline and keeps the consumer group override
     set:
-      product-events-processor-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: product_events_raw
-      global.streaming_ingestion.kafka.topics.productEventsEnriched: product_events_enriched
-      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: product_events_dead_letter
+      global.streaming_ingestion.productEventsProcessor: true
     asserts:
       - contains:
           path: spec.template.spec.containers[0].env
@@ -81,10 +75,7 @@ tests:
 
   - it: leaves the events processor on its default pipeline
     set:
-      product-events-processor-worker.enabled: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: product_events_raw
-      global.streaming_ingestion.kafka.topics.productEventsEnriched: product_events_enriched
-      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: product_events_dead_letter
+      global.streaming_ingestion.productEventsProcessor: true
     asserts:
       - notContains:
           path: spec.template.spec.containers[0].env

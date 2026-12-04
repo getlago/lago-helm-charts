@@ -192,6 +192,12 @@ A Helm chart for Kubernetes
 |-----|------|---------|-------------|
 | global.streaming_ingestion.configmap | string | `""` | Name of an existing ConfigMap for streaming config |
 | global.streaming_ingestion.enabled | bool | `false` | Enable streaming ingestion (ClickHouse + Kafka) |
+| global.streaming_ingestion.productChargedInAdvanceConsumer | bool | `false` | Run `product-charged-in-advance-consumer-worker` and put `productEventsChargedInAdvance` in the streaming ConfigMap. To turn the product events off, keep this on until the lag of `lago_product_events_charged_in_advance_consumer` is 0 |
+| global.streaming_ingestion.productEventsProcessor | bool | `false` | Run `product-events-processor-worker` and put the product events topics in the streaming ConfigMap. lago-api produces to `productEventsRaw` as soon as it is there |
+| global.streaming_ingestion.usageAlertsConsumer | bool | `false` | Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap |
+| global.streaming_ingestion.usageAttributionConsumer | bool | `false` | Run `usage-attribution-consumer-worker` and put `usageAttributionValues` in the streaming ConfigMap |
+| global.streaming_ingestion.walletAlertsConsumer | bool | `false` | Run `wallet-alerts-consumer-worker` and put `walletAlerts` in the streaming ConfigMap. lago-api produces to the topic as soon as it is there. To turn it off without a loss, keep the Deployment (`helm.sh/resource-policy=keep`) with `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in its env, set this to false, wait until the lag of `lago_wallet_alerts_consumer` is 0, then delete it |
+| global.streaming_ingestion.walletRefreshConsumer | bool | `false` | Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap |
 | global.streaming_ingestion.secret | string | `""` | Name of an existing Secret for streaming credentials |
 
 ### Streaming Ingestion / Kafka
@@ -206,22 +212,21 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.saslMechanisms | string | `nil` | Kafka SASL mechanism (`SCRAM-SHA-512`, `SCRAM-SHA-256`) |
 | global.streaming_ingestion.kafka.securityProtocol | string | `nil` | Kafka Security Protocol (`SASL_SSL`) |
 | global.streaming_ingestion.kafka.tls | bool | `false` | Enable TLS for Kafka connections |
-| global.streaming_ingestion.kafka.topics.activityLogs | string | `"activity_logs"` | Kafka topic for activity logs |
-| global.streaming_ingestion.kafka.topics.apiLogs | string | `"api_logs"` | Kafka topic for API logs |
-| global.streaming_ingestion.kafka.topics.eventsChargedInAdvance | string | `"events_charged_in_advance"` | Kafka topic for charged-in-advance events |
-| global.streaming_ingestion.kafka.topics.eventsDeadLetter | string | `"events_dead_letter"` | Kafka topic for dead-letter events |
-| global.streaming_ingestion.kafka.topics.eventsEnriched | string | `"events_enriched"` | Kafka topic for enriched events |
-| global.streaming_ingestion.kafka.topics.eventsEnrichedExpanded | string | `"events_enriched_expanded"` | Kafka topic for expanded enriched events |
-| global.streaming_ingestion.kafka.topics.eventsRaw | string | `"events_raw"` | Kafka topic for raw events |
-| global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance | string | `""` | Kafka topic for product events charged in advance, produced by the product events processor. Optional: blank (the default) charges no product event in advance. Set it with `product-charged-in-advance-consumer-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `""` | Kafka topic for dead-letter product events. Required by the product events processor |
-| global.streaming_ingestion.kafka.topics.productEventsEnriched | string | `""` | Kafka topic for enriched product events. Required by the product events processor |
-| global.streaming_ingestion.kafka.topics.productEventsRaw | string | `""` | Kafka topic for raw product events. Optional: blank (the default) turns the product events off. lago-api produces to it as soon as it is set, so set it with `product-events-processor-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers, produced outside this chart. Optional: set it with `wallet-refresh-consumer-worker.enabled` or `usage-alerts-consumer-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.securityLogs | string | `"security_logs"` | Kafka topic for security logs |
-| global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures) |
-| global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values, produced by the events processor. Optional: set it with `usage-attribution-consumer-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation. lago-api produces to it on a wallet balance change (the wallet refresh worker included) of a premium organization on realtime usage whose wallet has alerts. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled` |
+| global.streaming_ingestion.kafka.topics.activityLogs | string | `""` | Kafka topic for activity logs. Blank uses `activity_logs` |
+| global.streaming_ingestion.kafka.topics.apiLogs | string | `""` | Kafka topic for API logs. Blank uses `api_logs` |
+| global.streaming_ingestion.kafka.topics.eventsChargedInAdvance | string | `""` | Kafka topic for charged-in-advance events. Blank uses `events_charged_in_advance` |
+| global.streaming_ingestion.kafka.topics.eventsDeadLetter | string | `""` | Kafka topic for dead-letter events. Blank uses `events_dead_letter` |
+| global.streaming_ingestion.kafka.topics.eventsEnriched | string | `""` | Kafka topic for enriched events. Blank uses `events_enriched` |
+| global.streaming_ingestion.kafka.topics.eventsEnrichedExpanded | string | `""` | Kafka topic for expanded enriched events. Blank uses `events_enriched_expanded` |
+| global.streaming_ingestion.kafka.topics.eventsRaw | string | `""` | Kafka topic for raw events. Blank uses `events_raw` |
+| global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance | string | `""` | Kafka topic for product events charged in advance. In the ConfigMap only with `global.streaming_ingestion.productChargedInAdvanceConsumer`. Blank uses `product_events_charged_in_advance` |
+| global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `""` | Kafka topic for dead-letter product events. In the ConfigMap only with `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_dead_letter` |
+| global.streaming_ingestion.kafka.topics.productEventsEnriched | string | `""` | Kafka topic for enriched product events. In the ConfigMap only with `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_enriched` |
+| global.streaming_ingestion.kafka.topics.productEventsRaw | string | `""` | Kafka topic for raw product events. In the ConfigMap only with `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_raw` |
+| global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers. In the ConfigMap only with `global.streaming_ingestion.walletRefreshConsumer` or `usageAlertsConsumer`. Blank uses `realtime_usage_triggers` |
+| global.streaming_ingestion.kafka.topics.securityLogs | string | `""` | Kafka topic for security logs. Blank uses `security_logs` |
+| global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values. In the ConfigMap only with `global.streaming_ingestion.usageAttributionConsumer`. Blank uses `usage_attribution_values` |
+| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation. In the ConfigMap only with `global.streaming_ingestion.walletAlertsConsumer`. Blank uses `wallet_alerts` |
 | global.streaming_ingestion.kafka.username | string | `""` | Kafka username (not required when using an external secret) |
 
 ### URLs

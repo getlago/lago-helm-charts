@@ -238,12 +238,11 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| product-charged-in-advance-consumer-worker | object | See child values | Product Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| product-charged-in-advance-consumer-worker | object | See child values | Product Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.productChargedInAdvanceConsumer`. |
 | product-charged-in-advance-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | product-charged-in-advance-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
 | product-charged-in-advance-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_product_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | product-charged-in-advance-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| product-charged-in-advance-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance`. To turn the product events off, keep this worker until the lag of its group is 0, then set this to false |
 | product-charged-in-advance-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
 | product-charged-in-advance-consumer-worker.nameOverride | string | `"lago-product-charged-in-advance-consumer-worker"` | Override the product-charged-in-advance-consumer-worker subchart release name |
 | product-charged-in-advance-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
@@ -253,7 +252,7 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| wallet-refresh-consumer-worker | object | See child values | Wallet Refresh consumer worker subchart overrides (lago-rails). Runs the Karafka `WalletRefreshTriggersConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| wallet-refresh-consumer-worker | object | See child values | Wallet Refresh consumer worker subchart overrides (lago-rails). Runs the Karafka `WalletRefreshTriggersConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.walletRefreshConsumer`. |
 | wallet-refresh-consumer-worker.nameOverride | string | `"lago-wallet-refresh-consumer-worker"` | Override the wallet-refresh-consumer-worker subchart release name |
 | wallet-refresh-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | wallet-refresh-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
@@ -262,13 +261,12 @@ A Helm chart for Kubernetes
 | wallet-refresh-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 | wallet-refresh-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_wallet_refresh_triggers_consumer"]` | Karafka server pinned to the `lago_wallet_refresh_triggers_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | wallet-refresh-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| wallet-refresh-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.realtimeUsageTriggers` |
 
 ### Wallet Alerts Consumer Worker
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| wallet-alerts-consumer-worker | object | See child values | Wallet Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `WalletAlertsConsumer` on `kafka.topics.walletAlerts`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| wallet-alerts-consumer-worker | object | See child values | Wallet Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `WalletAlertsConsumer` on `kafka.topics.walletAlerts`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.walletAlertsConsumer`. |
 | wallet-alerts-consumer-worker.nameOverride | string | `"lago-wallet-alerts-consumer-worker"` | Override the wallet-alerts-consumer-worker subchart release name |
 | wallet-alerts-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | wallet-alerts-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
@@ -277,18 +275,16 @@ A Helm chart for Kubernetes
 | wallet-alerts-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 | wallet-alerts-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_wallet_alerts_consumer"]` | Karafka server pinned to the `lago_wallet_alerts_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | wallet-alerts-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| wallet-alerts-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.walletAlerts`. To turn it off without dropping the alerts still in the topic: (1) keep the Deployment (with plain Helm, annotate it with `helm.sh/resource-policy=keep`) and set `LAGO_KAFKA_WALLET_ALERTS_TOPIC` on it directly; (2) blank the topic, upgrade and restart the other Lago pods, so that none produces to it; (3) wait for the lag of `lago_wallet_alerts_consumer` to reach 0; (4) set this to false, then delete the consumer group |
 
 ### Usage Attribution Consumer Worker
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| usage-attribution-consumer-worker | object | See child values | Usage Attribution consumer worker subchart overrides (lago-rails). Runs the Karafka `UsageAttributionValuesConsumer` on `kafka.topics.usageAttributionValues`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| usage-attribution-consumer-worker | object | See child values | Usage Attribution consumer worker subchart overrides (lago-rails). Runs the Karafka `UsageAttributionValuesConsumer` on `kafka.topics.usageAttributionValues`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAttributionConsumer`. |
 | usage-attribution-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | usage-attribution-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
 | usage-attribution-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_usage_attribution_values_consumer"]` | Karafka server pinned to the `lago_usage_attribution_values_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | usage-attribution-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| usage-attribution-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.usageAttributionValues` |
 | usage-attribution-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
 | usage-attribution-consumer-worker.nameOverride | string | `"lago-usage-attribution-consumer-worker"` | Override the usage-attribution-consumer-worker subchart release name |
 | usage-attribution-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
@@ -298,12 +294,11 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| usage-alerts-consumer-worker | object | See child values | Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| usage-alerts-consumer-worker | object | See child values | Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAlertsConsumer`. |
 | usage-alerts-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | usage-alerts-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
 | usage-alerts-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_usage_alerts_consumer"]` | Karafka server pinned to the `lago_usage_alerts_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | usage-alerts-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| usage-alerts-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.realtimeUsageTriggers` |
 | usage-alerts-consumer-worker.extraEnv | object | `{"LAGO_REALTIME_USAGE_ALERTS_ENABLED":"true"}` | Draws the usage alerts group in this pod only. The group still skips every message until the install also sets `LAGO_REALTIME_USAGE_ENABLED: "true"` here, as for the wallet refresh worker, and each organization has the `realtime_usage_alerts` flag. |
 | usage-alerts-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
 | usage-alerts-consumer-worker.nameOverride | string | `"lago-usage-alerts-consumer-worker"` | Override the usage-alerts-consumer-worker subchart release name |
@@ -323,11 +318,10 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| product-events-processor-worker | object | See child values | Product events processor worker subchart overrides (lago-events-processor-worker). Same image as the events processor, running its product events pipeline in its own deployment so a product events failure or backlog never holds back subscription events. |
+| product-events-processor-worker | object | See child values | Product events processor worker subchart overrides (lago-events-processor-worker). Same image as the events processor, running its product events pipeline in its own deployment so a product events failure or backlog never holds back subscription events. Deployed with `global.streaming_ingestion.productEventsProcessor`. |
 | product-events-processor-worker.nameOverride | string | `"lago-product-events-processor-worker"` | Override the product-events-processor-worker subchart release name |
 | product-events-processor-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | product-events-processor-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
-| product-events-processor-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and the `productEventsRaw`, `productEventsEnriched` and `productEventsDeadLetter` topics in `global.streaming_ingestion.kafka.topics` |
 | product-events-processor-worker.extraEnv | object | `{"LAGO_EVENTS_PROCESSOR_PIPELINE":"product_events"}` | Selects the product events pipeline. Merged with the subchart's default `extraEnv`, so the consumer group override still applies; the processor derives each pipeline's group name from its topic, so they never share one. |
 
 ### Database Migration
