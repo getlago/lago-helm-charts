@@ -221,7 +221,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.securityLogs | string | `"security_logs"` | Kafka topic for security logs |
 | global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures) |
 | global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values, produced by the events processor. Optional: set it with `usage-attribution-consumer-worker.enabled` |
-| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation, produced by lago-api on each wallet balance change, the wallet refresh worker included. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled` |
+| global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation. lago-api produces to it on a wallet balance change (the wallet refresh worker included) of a premium organization on realtime usage whose wallet has alerts. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled` |
 | global.streaming_ingestion.kafka.username | string | `""` | Kafka username (not required when using an external secret) |
 
 ### URLs

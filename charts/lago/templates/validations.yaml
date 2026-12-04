@@ -71,6 +71,3 @@ the two do not match.
 {{- if and $t.productEventsChargedInAdvance (not $productChargedInAdvance) }}
 {{- fail "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires product-charged-in-advance-consumer-worker.enabled: no other pod reads the topic" }}
 {{- end }}
-{{- if and $productChargedInAdvance (not $productEvents) }}
-{{- fail "product-charged-in-advance-consumer-worker.enabled requires product-events-processor-worker.enabled: no other pod produces to the topic" }}
-{{- end }}

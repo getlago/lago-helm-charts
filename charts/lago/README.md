@@ -234,16 +234,16 @@ A Helm chart for Kubernetes
 | events-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | events-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 
-### Product Events Charged In Advance Consumer Worker
+### Product Charged In Advance Consumer Worker
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| product-charged-in-advance-consumer-worker | object | See child values | Product Events Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
+| product-charged-in-advance-consumer-worker | object | See child values | Product Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. |
 | product-charged-in-advance-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | product-charged-in-advance-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
 | product-charged-in-advance-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_product_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | product-charged-in-advance-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
-| product-charged-in-advance-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled`, `product-events-processor-worker.enabled` and `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance` |
+| product-charged-in-advance-consumer-worker.enabled | bool | `false` | Deploy the worker. Requires `global.streaming_ingestion.enabled` and `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance`. To turn the product events off, keep this worker until the lag of its group is 0, then set this to false |
 | product-charged-in-advance-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
 | product-charged-in-advance-consumer-worker.nameOverride | string | `"lago-product-charged-in-advance-consumer-worker"` | Override the product-charged-in-advance-consumer-worker subchart release name |
 | product-charged-in-advance-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |

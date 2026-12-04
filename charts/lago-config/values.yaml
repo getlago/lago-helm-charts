@@ -423,10 +423,10 @@ global:
         # with `product-charged-in-advance-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         productEventsChargedInAdvance: ""
-        # -- Kafka topic for wallet alerts evaluation, produced by lago-api on each wallet
-        # balance change, the wallet refresh worker included. Optional: blank (the default)
-        # keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
-        # set it with `wallet-alerts-consumer-worker.enabled`
+        # -- Kafka topic for wallet alerts evaluation. lago-api produces to it on a wallet balance
+        # change (the wallet refresh worker included) of a premium organization on realtime usage
+        # whose wallet has alerts. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`.
+        # lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: ""
         # -- Kafka topic for realtime usage triggers, produced outside this chart. Optional:

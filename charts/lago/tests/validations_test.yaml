@@ -165,13 +165,14 @@ tests:
       - failedTemplate:
           errorMessage: "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires product-charged-in-advance-consumer-worker.enabled: no other pod reads the topic"
 
-  - it: refuses product-charged-in-advance-consumer-worker without the product events processor
+  - it: accepts product-charged-in-advance-consumer-worker without the product events processor
+    # The consumer must outlive its producer, so that it can drain the topic.
     set:
       product-charged-in-advance-consumer-worker.enabled: true
       global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
     asserts:
-      - failedTemplate:
-          errorMessage: "product-charged-in-advance-consumer-worker.enabled requires product-events-processor-worker.enabled: no other pod produces to the topic"
+      - hasDocuments:
+          count: 0
 
   - it: refuses usage-alerts-consumer-worker without its topic
     set:

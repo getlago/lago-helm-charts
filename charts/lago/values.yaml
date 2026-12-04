@@ -419,10 +419,10 @@ global:
         # with `product-events-processor-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         productEventsRaw: ""
-        # -- Kafka topic for wallet alerts evaluation, produced by lago-api on each wallet
-        # balance change, the wallet refresh worker included. Optional: blank (the default)
-        # keeps the `ProcessWalletAlertsJob`. lago-api produces to it as soon as it is set, so
-        # set it with `wallet-alerts-consumer-worker.enabled`
+        # -- Kafka topic for wallet alerts evaluation. lago-api produces to it on a wallet balance
+        # change (the wallet refresh worker included) of a premium organization on realtime usage
+        # whose wallet has alerts. Optional: blank (the default) keeps the `ProcessWalletAlertsJob`.
+        # lago-api produces to it as soon as it is set, so set it with `wallet-alerts-consumer-worker.enabled`
         # @section -- Streaming Ingestion / Kafka
         walletAlerts: ""
         # -- Kafka topic for activity logs
@@ -1108,47 +1108,47 @@ events-consumer-worker:
     # @section -- Events Consumer Worker
     ports: []
 
-# -- Product Events Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka
+# -- Product Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka
 # `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the
 # topic come from the streaming ConfigMap/Secret.
 # @default -- See child values
-# @section -- Product Events Charged In Advance Consumer Worker
+# @section -- Product Charged In Advance Consumer Worker
 product-charged-in-advance-consumer-worker:
-  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled`,
-  # `product-events-processor-worker.enabled` and
-  # `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance`
-  # @section -- Product Events Charged In Advance Consumer Worker
+  # -- Deploy the worker. Requires `global.streaming_ingestion.enabled` and
+  # `global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance`. To turn the product
+  # events off, keep this worker until the lag of its group is 0, then set this to false
+  # @section -- Product Charged In Advance Consumer Worker
   enabled: false
   # -- Override the product-charged-in-advance-consumer-worker subchart release name
-  # @section -- Product Events Charged In Advance Consumer Worker
+  # @section -- Product Charged In Advance Consumer Worker
   nameOverride: lago-product-charged-in-advance-consumer-worker
   config:
     # -- Disable nested config (uses parent config subchart)
-    # @section -- Product Events Charged In Advance Consumer Worker
+    # @section -- Product Charged In Advance Consumer Worker
     enabled: false
     # -- Config subchart name override
-    # @section -- Product Events Charged In Advance Consumer Worker
+    # @section -- Product Charged In Advance Consumer Worker
     nameOverride: lago-config
   # -- Liveness probe (disabled for workers)
-  # @section -- Product Events Charged In Advance Consumer Worker
+  # @section -- Product Charged In Advance Consumer Worker
   livenessProbe:
     enabled: false
   # -- Readiness probe (disabled for workers)
-  # @section -- Product Events Charged In Advance Consumer Worker
+  # @section -- Product Charged In Advance Consumer Worker
   readinessProbe:
     enabled: false
   service:
     # -- Disable service (no inbound traffic)
-    # @section -- Product Events Charged In Advance Consumer Worker
+    # @section -- Product Charged In Advance Consumer Worker
     enabled: false
   container:
     # -- Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the
     # group name in `karafka.rb`; Karafka refuses to boot with a group it does
     # not know, so a wrong name fails at start.
-    # @section -- Product Events Charged In Advance Consumer Worker
+    # @section -- Product Charged In Advance Consumer Worker
     command: ["bundle", "exec", "karafka", "server", "--include_consumer_groups", "lago_product_events_charged_in_advance_consumer"]
     # -- Container ports (none needed)
-    # @section -- Product Events Charged In Advance Consumer Worker
+    # @section -- Product Charged In Advance Consumer Worker
     ports: []
 
 # -- Wallet Refresh consumer worker subchart overrides (lago-rails). Runs the Karafka
