@@ -1,15 +1,69 @@
 {{/*
-Deploy-time guards for the umbrella chart. Renders no object — it exists so a
-combination Helm's `condition` field cannot express (a dependency gated on one
-flag that also needs another) fails at template time with a readable message,
-instead of rolling out a pod that crash-loops.
+Deploy-time guards for the umbrella chart. Renders no object. Each optional
+streaming consumer is two explicit values: the worker's `enabled` and its topic
+in `global.streaming_ingestion.kafka.topics`. These guards fail the render when
+the two do not match.
 */}}
-{{- if and .Values.global.streaming_ingestion.walletRefreshConsumer (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.walletRefreshConsumer requires global.streaming_ingestion.enabled: the wallet refresh consumer takes its Kafka connection from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- $s := .Values.global.streaming_ingestion -}}
+{{- $t := $s.kafka.topics -}}
+{{- $walletRefresh := (index .Values "wallet-refresh-consumer-worker").enabled -}}
+{{- $walletAlerts := (index .Values "wallet-alerts-consumer-worker").enabled -}}
+{{- $usageAttribution := (index .Values "usage-attribution-consumer-worker").enabled -}}
+{{- $usageAlerts := (index .Values "usage-alerts-consumer-worker").enabled -}}
+{{- $productEvents := (index .Values "product-events-processor-worker").enabled -}}
+
+{{- /* Flags of chart 2.1.4, replaced by the worker's enabled and its topic. */}}
+{{- if $s.walletRefreshConsumer }}
+{{- fail "global.streaming_ingestion.walletRefreshConsumer is removed: set wallet-refresh-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.realtimeUsageTriggers" }}
 {{- end }}
-{{- if and .Values.global.streaming_ingestion.walletAlertsConsumer (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.walletAlertsConsumer requires global.streaming_ingestion.enabled: the wallet alerts consumer and the wallet alerts topic come from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- if $s.productEventsProcessor }}
+{{- fail "global.streaming_ingestion.productEventsProcessor is removed: set product-events-processor-worker.enabled and the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter" }}
 {{- end }}
-{{- if and .Values.global.streaming_ingestion.productEventsProcessor (not .Values.global.streaming_ingestion.enabled) }}
-{{- fail "global.streaming_ingestion.productEventsProcessor requires global.streaming_ingestion.enabled: the product events processor takes its Kafka connection and topics from the streaming ConfigMap/Secret, which is only rendered when streaming ingestion is on" }}
+{{- if $s.walletAlertsConsumer }}
+{{- fail "global.streaming_ingestion.walletAlertsConsumer is removed: set wallet-alerts-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.walletAlerts" }}
+{{- end }}
+
+{{- /* Chart 2.1.4 ran every Karafka group in events-consumer-worker, so a topic env there drew its group. The pinned command drops it. */}}
+{{- $eventsConsumerEnv := (index .Values "events-consumer-worker").extraEnv | default dict -}}
+{{- if hasKey $eventsConsumerEnv "LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC" }}
+{{- fail "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set usage-attribution-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.usageAttributionValues" }}
+{{- end }}
+
+{{- if and (or $walletRefresh $walletAlerts $usageAttribution $usageAlerts $productEvents) (not $s.enabled) }}
+{{- fail "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret" }}
+{{- end }}
+
+{{- if and $walletRefresh (not $t.realtimeUsageTriggers) }}
+{{- fail "wallet-refresh-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers" }}
+{{- end }}
+{{- if and $usageAlerts (not $t.realtimeUsageTriggers) }}
+{{- fail "usage-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.realtimeUsageTriggers" }}
+{{- end }}
+{{- if and $t.realtimeUsageTriggers (not (or $walletRefresh $usageAlerts)) }}
+{{- fail "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires wallet-refresh-consumer-worker.enabled or usage-alerts-consumer-worker.enabled: no other pod reads the topic" }}
+{{- end }}
+
+{{- if and $walletAlerts (not $t.walletAlerts) }}
+{{- fail "wallet-alerts-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.walletAlerts" }}
+{{- end }}
+{{- if and $t.walletAlerts (not $walletAlerts) }}
+{{- fail "global.streaming_ingestion.kafka.topics.walletAlerts requires wallet-alerts-consumer-worker.enabled: lago-api produces to the topic as soon as it is set" }}
+{{- end }}
+
+{{- if and $usageAttribution (not $t.usageAttributionValues) }}
+{{- fail "usage-attribution-consumer-worker.enabled requires global.streaming_ingestion.kafka.topics.usageAttributionValues" }}
+{{- end }}
+{{- if and $t.usageAttributionValues (not $usageAttribution) }}
+{{- fail "global.streaming_ingestion.kafka.topics.usageAttributionValues requires usage-attribution-consumer-worker.enabled: no other pod reads the topic" }}
+{{- end }}
+
+{{- if and $productEvents (not (and $t.productEventsRaw $t.productEventsEnriched $t.productEventsDeadLetter)) }}
+{{- fail "product-events-processor-worker.enabled requires the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter" }}
+{{- end }}
+{{- if and $t.productEventsRaw (not $productEvents) }}
+{{- fail "global.streaming_ingestion.kafka.topics.productEventsRaw requires product-events-processor-worker.enabled: lago-api produces to the topic as soon as it is set" }}
+{{- end }}
+
+{{- if and $t.productEventsChargedInAdvance $s.enabled (not (contains "lago_product_events_charged_in_advance_consumer" (toJson (index .Values "events-consumer-worker").container.command))) }}
+{{- fail "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires lago_product_events_charged_in_advance_consumer in events-consumer-worker.container.command" }}
 {{- end }}
