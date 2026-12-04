@@ -309,7 +309,8 @@ global:
     # -- Run `wallet-alerts-consumer-worker` and put `walletAlerts` in the streaming ConfigMap.
     # lago-api produces to the topic as soon as it is there. To turn it off without a loss, keep
     # the Deployment (`helm.sh/resource-policy=keep`) with `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in its
-    # env, set this to false, wait until the lag of `lago_wallet_alerts_consumer` is 0, then delete it
+    # env, set this to false, upgrade, restart the other Lago pods, wait until the lag of
+    # `lago_wallet_alerts_consumer` is 0, then delete it
     # @section -- Streaming Ingestion
     walletAlertsConsumer: false
     # -- Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap

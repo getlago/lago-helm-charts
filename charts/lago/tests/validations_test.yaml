@@ -64,3 +64,18 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret"
+
+  - it: refuses the productEventsChargedInAdvance topic without its switch
+    set:
+      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires global.streaming_ingestion.productChargedInAdvanceConsumer: without it the topic is not in the streaming ConfigMap and no pod reads it"
+
+  - it: renders nothing with the productEventsChargedInAdvance topic and its switch
+    set:
+      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: t
+      global.streaming_ingestion.productChargedInAdvanceConsumer: true
+    asserts:
+      - hasDocuments:
+          count: 0

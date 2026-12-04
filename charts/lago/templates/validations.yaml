@@ -14,3 +14,8 @@ the worker and puts the worker's topic in the streaming ConfigMap.
 {{- if and (or $s.walletRefreshConsumer $s.walletAlertsConsumer $s.usageAttributionConsumer $s.usageAlertsConsumer $s.productEventsProcessor $s.productChargedInAdvanceConsumer) (not $s.enabled) }}
 {{- fail "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret" }}
 {{- end }}
+
+{{- /* In 2.1.5-rc2 this topic alone turned the feature on. Now the switch does, so refuse the topic without it. */}}
+{{- if and $s.kafka.topics.productEventsChargedInAdvance (not $s.productChargedInAdvanceConsumer) }}
+{{- fail "global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance requires global.streaming_ingestion.productChargedInAdvanceConsumer: without it the topic is not in the streaming ConfigMap and no pod reads it" }}
+{{- end }}
