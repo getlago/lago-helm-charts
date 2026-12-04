@@ -19,6 +19,15 @@ the two do not match.
 {{- if $s.productEventsProcessor }}
 {{- fail "global.streaming_ingestion.productEventsProcessor is removed: set product-events-processor-worker.enabled and the global.streaming_ingestion.kafka.topics productEventsRaw, productEventsEnriched and productEventsDeadLetter" }}
 {{- end }}
+{{- if $s.walletAlertsConsumer }}
+{{- fail "global.streaming_ingestion.walletAlertsConsumer is removed: set wallet-alerts-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.walletAlerts" }}
+{{- end }}
+
+{{- /* Chart 2.1.4 ran every Karafka group in events-consumer-worker, so a topic env there drew its group. The pinned command drops it. */}}
+{{- $eventsConsumerEnv := (index .Values "events-consumer-worker").extraEnv | default dict -}}
+{{- if hasKey $eventsConsumerEnv "LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC" }}
+{{- fail "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set usage-attribution-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.usageAttributionValues" }}
+{{- end }}
 
 {{- if and (or $walletRefresh $walletAlerts $usageAttribution $usageAlerts $productEvents) (not $s.enabled) }}
 {{- fail "the streaming consumer workers require global.streaming_ingestion.enabled: their Kafka settings come from the streaming ConfigMap/Secret" }}

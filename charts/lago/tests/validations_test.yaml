@@ -55,6 +55,20 @@ tests:
       - hasDocuments:
           count: 0
 
+  - it: refuses the 2.1.4 walletAlertsConsumer flag
+    set:
+      global.streaming_ingestion.walletAlertsConsumer: true
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.walletAlertsConsumer is removed: set wallet-alerts-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.walletAlerts"
+
+  - it: refuses the usage attribution topic in the events consumer env
+    set:
+      events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC: t
+    asserts:
+      - failedTemplate:
+          errorMessage: "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set usage-attribution-consumer-worker.enabled and global.streaming_ingestion.kafka.topics.usageAttributionValues"
+
   - it: refuses the 2.1.4 walletRefreshConsumer flag
     set:
       global.streaming_ingestion.walletRefreshConsumer: true
