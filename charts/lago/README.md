@@ -1,6 +1,6 @@
 # lago
 
-![Version: 0.6.0](https://img.shields.io/badge/Version-0.6.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.41.2](https://img.shields.io/badge/AppVersion-v1.41.2-informational?style=flat-square)
+![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.41.2](https://img.shields.io/badge/AppVersion-v1.41.2-informational?style=flat-square)
 
 A Helm chart for Kubernetes
 
@@ -8,26 +8,32 @@ A Helm chart for Kubernetes
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../lago-config | config(lago-config) | 0.6.0 |
-| file://../lago-events-processor-worker | events-processor-worker(lago-events-processor-worker) | 0.6.0 |
-| file://../lago-front | front(lago-front) | 0.6.0 |
-| file://../lago-pdf | pdf(lago-pdf) | 0.6.0 |
-| file://../lago-rails | events-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | analytics-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | billing-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | clock-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | clock(lago-rails) | 0.6.0 |
-| file://../lago-rails | webhook-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | webhook-alert-worker(lago-rails) | 2.1.2 |
-| file://../lago-rails | worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | pdf-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | events-consumer-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | api(lago-rails) | 0.6.0 |
-| file://../lago-rails | alerts-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | wallets-worker(lago-rails) | 0.6.0 |
-| file://../lago-rails | usage-attribution-consumer-worker(lago-rails) | 2.1.4 |
-| file://../lago-rails | usage-alerts-consumer-worker(lago-rails) | 2.1.4 |
-| file://../lago-rails | product-charged-in-advance-consumer-worker(lago-rails) | 2.1.4 |
+| file://../lago-config | config(lago-config) | 2.2.0 |
+| file://../lago-events-processor-worker | product-events-processor-worker(lago-events-processor-worker) | 2.2.0 |
+| file://../lago-events-processor-worker | events-processor-worker(lago-events-processor-worker) | 2.2.0 |
+| file://../lago-front | front(lago-front) | 2.2.0 |
+| file://../lago-pdf | pdf(lago-pdf) | 2.2.0 |
+| file://../lago-rails | pdf-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | usage-attribution-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | clock-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | events-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | webhook-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | webhook-alert-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | analytics-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | clock(lago-rails) | 2.2.0 |
+| file://../lago-rails | events-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | wallet-refresh-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | wallet-alerts-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | billing-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | usage-alerts-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | product-charged-in-advance-consumer-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | api(lago-rails) | 2.2.0 |
+| file://../lago-rails | alerts-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | wallets-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | dedicated-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | ai-agent-worker(lago-rails) | 2.2.0 |
+| file://../lago-rails | streaming-worker(lago-rails) | 2.2.0 |
 
 ## Values
 
@@ -47,6 +53,12 @@ A Helm chart for Kubernetes
 | api.config.nameOverride | string | `"lago-config"` | Config subchart name override |
 | api.config.web.sidekiq | bool | `true` | Enable Sidekiq embedded mode in the API process |
 | api.nameOverride | string | `"lago-api"` | Override the API subchart release name |
+
+### API / Architectures
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| api.architectures | object | `{"amd64":{"nodeSelector":{},"replicaCount":null,"tolerations":[]},"arm64":{"nodeSelector":{"kubernetes.io/arch":"arm64"},"replicaCount":0,"tolerations":[]}}` | Replica split and scheduling overrides for each CPU architecture. Null amd64 values retain the existing workload values. |
 
 ### Frontend
 
@@ -69,6 +81,12 @@ A Helm chart for Kubernetes
 | worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
 | worker.container.command | list | `["./scripts/start.worker.sh"]` | Worker entrypoint command |
 | worker.container.ports | list | `[]` | Worker container ports (none needed) |
+
+### Default Worker / Architectures
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| worker.architectures | object | `{"amd64":{"nodeSelector":{},"replicaCount":null,"tolerations":[]},"arm64":{"nodeSelector":{"kubernetes.io/arch":"arm64"},"replicaCount":0,"tolerations":[]}}` | Replica split and scheduling overrides for each CPU architecture. Null amd64 values retain the existing workload values. |
 
 ### Clock
 
@@ -140,6 +158,48 @@ A Helm chart for Kubernetes
 | wallets-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 | wallets-worker.container.command | list | `["./scripts/start.wallets.worker.sh"]` | Wallets worker entrypoint command |
 | wallets-worker.container.ports | list | `[]` | Container ports (none needed) |
+
+### Dedicated Worker
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| dedicated-worker | object | See child values | Dedicated worker subchart overrides (lago-rails, conditional on `global.sidekiq.dedicated.enabled`). Runs `bundle exec sidekiq -C config/sidekiq/sidekiq_dedicated.yml` which consumes the hard-coded `dedicated_alerts` + `dedicated_wallets` queues. The tenant org routing list is set once at `global.sidekiq.dedicated.orgIds` and rendered as `LAGO_DEDICATED_WORKER_ORG_IDS` on every rails pod (enqueue side + consume side stay in sync automatically). |
+| dedicated-worker.nameOverride | string | `"lago-dedicated-worker"` | Override the dedicated-worker subchart release name |
+| dedicated-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
+| dedicated-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| dedicated-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| dedicated-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| dedicated-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+| dedicated-worker.container.command | list | `["./scripts/start.dedicated.worker.sh"]` | Dedicated worker entrypoint command — invokes sidekiq with the `sidekiq_dedicated.yml` config that hard-codes the two dedicated queues. |
+| dedicated-worker.container.ports | list | `[]` | Container ports (none needed) |
+
+### AI Agent Worker
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| ai-agent-worker | object | See child values | AI agent worker subchart overrides (lago-rails, conditional on `global.sidekiq.queues.aiAgent`). Runs `bundle exec sidekiq -C config/sidekiq/sidekiq_ai_agent.yml` which consumes the hard-coded `ai_agent` queue. Enqueuing side is gated by `SIDEKIQ_AI_AGENT` (rendered on every rails workload from the same toggle); `AiConversations::StreamJob` reads it to pick `:ai_agent` vs `:default`. |
+| ai-agent-worker.nameOverride | string | `"lago-ai-agent-worker"` | Override the ai-agent-worker subchart release name |
+| ai-agent-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
+| ai-agent-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| ai-agent-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| ai-agent-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| ai-agent-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+| ai-agent-worker.container.command | list | `["./scripts/start.ai_agent.worker.sh"]` | AI agent worker entrypoint command — invokes sidekiq with the `sidekiq_ai_agent.yml` config that hard-codes the `ai_agent` queue. |
+| ai-agent-worker.container.ports | list | `[]` | Container ports (none needed) |
+
+### Streaming Worker
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| streaming-worker | object | See child values | Streaming worker subchart overrides (lago-rails, conditional on `global.sidekiq.queues.streaming`). Runs `bundle exec sidekiq -C config/sidekiq/sidekiq_streaming.yml`, which consumes the hard-coded `streaming` queue. `DeliverEventJob` writes each event to the transport named by the organization's `streaming_destinations` row, so this pod assumes an external IAM role. Give its ServiceAccount that permission through EKS Pod Identity. |
+| streaming-worker.nameOverride | string | `"lago-streaming-worker"` | Override the streaming-worker subchart release name |
+| streaming-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
+| streaming-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| streaming-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| streaming-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| streaming-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+| streaming-worker.container.command | list | `["./scripts/start.streaming.worker.sh"]` | Streaming worker entrypoint command — invokes sidekiq with the `sidekiq_streaming.yml` config that hard-codes the `streaming` queue. |
+| streaming-worker.container.ports | list | `[]` | Container ports (none needed) |
 
 ### Clock Worker
 
@@ -239,14 +299,14 @@ A Helm chart for Kubernetes
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | product-charged-in-advance-consumer-worker | object | See child values | Product Charged In Advance consumer worker subchart overrides (lago-rails). Runs the Karafka `ProductEventsChargedInAdvanceConsumer` on `kafka.topics.productEventsChargedInAdvance`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.productChargedInAdvanceConsumer`. |
+| product-charged-in-advance-consumer-worker.nameOverride | string | `"lago-product-charged-in-advance-consumer-worker"` | Override the product-charged-in-advance-consumer-worker subchart release name |
 | product-charged-in-advance-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | product-charged-in-advance-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
-| product-charged-in-advance-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_product_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
-| product-charged-in-advance-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 | product-charged-in-advance-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
-| product-charged-in-advance-consumer-worker.nameOverride | string | `"lago-product-charged-in-advance-consumer-worker"` | Override the product-charged-in-advance-consumer-worker subchart release name |
 | product-charged-in-advance-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
 | product-charged-in-advance-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+| product-charged-in-advance-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_product_events_charged_in_advance_consumer"]` | Karafka server pinned to the `lago_product_events_charged_in_advance_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
+| product-charged-in-advance-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 
 ### Wallet Refresh Consumer Worker
 
@@ -281,29 +341,29 @@ A Helm chart for Kubernetes
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | usage-attribution-consumer-worker | object | See child values | Usage Attribution consumer worker subchart overrides (lago-rails). Runs the Karafka `UsageAttributionValuesConsumer` on `kafka.topics.usageAttributionValues`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAttributionConsumer`. |
+| usage-attribution-consumer-worker.nameOverride | string | `"lago-usage-attribution-consumer-worker"` | Override the usage-attribution-consumer-worker subchart release name |
 | usage-attribution-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | usage-attribution-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
-| usage-attribution-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_usage_attribution_values_consumer"]` | Karafka server pinned to the `lago_usage_attribution_values_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
-| usage-attribution-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 | usage-attribution-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
-| usage-attribution-consumer-worker.nameOverride | string | `"lago-usage-attribution-consumer-worker"` | Override the usage-attribution-consumer-worker subchart release name |
 | usage-attribution-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
 | usage-attribution-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
+| usage-attribution-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_usage_attribution_values_consumer"]` | Karafka server pinned to the `lago_usage_attribution_values_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
+| usage-attribution-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 
 ### Usage Alerts Consumer Worker
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | usage-alerts-consumer-worker | object | See child values | Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAlertsConsumer`. |
+| usage-alerts-consumer-worker.nameOverride | string | `"lago-usage-alerts-consumer-worker"` | Override the usage-alerts-consumer-worker subchart release name |
 | usage-alerts-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | usage-alerts-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |
+| usage-alerts-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
+| usage-alerts-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
+| usage-alerts-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 | usage-alerts-consumer-worker.container.command | list | `["bundle","exec","karafka","server","--include_consumer_groups","lago_usage_alerts_consumer"]` | Karafka server pinned to the `lago_usage_alerts_consumer` group. lago-api fixes the group name in `karafka.rb`; Karafka refuses to boot with a group it does not know, so a wrong name fails at start. |
 | usage-alerts-consumer-worker.container.ports | list | `[]` | Container ports (none needed) |
 | usage-alerts-consumer-worker.extraEnv | object | `{"LAGO_REALTIME_USAGE_ALERTS_ENABLED":"true"}` | Draws the usage alerts group in this pod only. The group still skips every message until the install also sets `LAGO_REALTIME_USAGE_ENABLED: "true"` here, as for the wallet refresh worker, and each organization has the `realtime_usage_alerts` flag. |
-| usage-alerts-consumer-worker.livenessProbe | object | `{"enabled":false}` | Liveness probe (disabled for workers) |
-| usage-alerts-consumer-worker.nameOverride | string | `"lago-usage-alerts-consumer-worker"` | Override the usage-alerts-consumer-worker subchart release name |
-| usage-alerts-consumer-worker.readinessProbe | object | `{"enabled":false}` | Readiness probe (disabled for workers) |
-| usage-alerts-consumer-worker.service.enabled | bool | `false` | Disable service (no inbound traffic) |
 
 ### Events Processor Worker
 
