@@ -492,6 +492,16 @@ gotenberg:
   # @section -- Gotenberg
   resources: {}
 
+  # -- (int) Pod termination grace period (seconds). Unset uses the K8s default (30)
+  # @section -- Gotenberg
+  terminationGracePeriodSeconds:
+
+  # -- Container lifecycle hooks (e.g. a preStop sleep, so the Service stops routing to the pod
+  # before Gotenberg closes its listener)
+  # @default -- `{}`
+  # @section -- Gotenberg
+  lifecycle: {}
+
   # -- Additional volumes
   # @section -- Gotenberg
   volumes: []
