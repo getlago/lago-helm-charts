@@ -192,21 +192,32 @@ set it in the worker's `extraEnv` (see `usage-alerts-consumer-worker`).
    default. Also add it to `charts/lago-config/values.yaml` (fact 4).
    The comment says which worker it runs and which topic it adds, the Lago
    version, and how to turn it off without a loss. Copy the turn-off text of
-   `walletAlertsConsumer`: when the switch goes off, the worker is deleted at
-   once, but the other pods keep the topic env until they restart (fact 3)
-   and keep producing to a topic with no reader. The operator keeps the
-   Deployment with the worker's `annotations` value
-   (`invoice-events-consumer-worker.annotations: {helm.sh/resource-policy: keep}`):
-   `lago-rails` puts it on the Deployment.
+   `walletAlertsConsumer`. Why it has two upgrades: when the switch goes off,
+   the worker is deleted at once, but the other pods keep the topic env until
+   they restart (fact 3), and keep producing to a topic with no reader. So the
+   operator first keeps the worker, in an upgrade with the switch still on:
+   - Helm reads `helm.sh/resource-policy: keep` from the live Deployment. Set
+     with the switch off, it never reaches the cluster, and Helm deletes the
+     worker. Argo CD ignores it: it needs
+     `argocd.argoproj.io/sync-options: Prune=false`.
+   - The topic env must be pinned in `extraEnv`. Once the switch is off, the
+     ConfigMap has no topic, and a kept pod that restarts without it
+     crash-loops on its unknown group.
+
+   `lago-rails` puts the worker's `annotations` on the Deployment, and its
+   `extraEnv` overrides the ConfigMap.
 
    ```yaml
    global:
      streaming_ingestion:
        # -- Run `invoice-events-consumer-worker` and put `invoiceEvents` in the streaming ConfigMap.
-       # Requires Lago vX.Y.Z or later. lago-api produces to the topic as soon as it is
-       # there. To turn it off without a loss, keep the Deployment (`helm.sh/resource-policy=keep`)
-       # with `LAGO_KAFKA_INVOICE_EVENTS_TOPIC` in its env, set this to false, upgrade, restart the
-       # other Lago pods, wait until the lag of `lago_invoice_events_consumer` is 0, then delete it
+       # Requires Lago vX.Y.Z or later. lago-api produces to the topic as soon as it is there.
+       # To turn it off without a loss, use two upgrades. First, with this still true, set
+       # `invoice-events-consumer-worker.annotations` to `helm.sh/resource-policy: keep` (and
+       # `argocd.argoproj.io/sync-options: Prune=false` with Argo CD) and
+       # `invoice-events-consumer-worker.extraEnv.LAGO_KAFKA_INVOICE_EVENTS_TOPIC` to the topic
+       # name, and upgrade. Then set this to false, upgrade, restart the other Lago pods, wait until
+       # the lag of `lago_invoice_events_consumer` is 0, and delete the kept Deployment
        # @section -- Streaming Ingestion
        invoiceEventsConsumer: false
    ```
@@ -320,8 +331,9 @@ processor reads (`git grep 'LAGO_KAFKA_.*_TOPIC'`).
      `rpk topic create --partitions 3 <name>` (`charts/lago/scripts/create-topics.sh`):
      use the same command by hand.
    - **Always-on topic:** there is no switch, so the chart upgrade itself
-     makes lago-api produce to it, and lago-api only logs a failed produce:
-     the messages are lost. Add a step to the "Before you upgrade" section of
+     makes lago-api produce to it. Until the topic exists, every produce
+     fails: the messages are lost, and an install without Sentry also returns
+     the error to API callers. Add a step to the "Before you upgrade" section of
      the release in `UPGRADING.md`: create the topic before the upgrade.
 
 4. Tests, in `charts/lago-config/tests/streaming_configmap_data_test.yaml`:
