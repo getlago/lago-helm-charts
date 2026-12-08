@@ -57,6 +57,13 @@ tests:
       - failedTemplate:
           errorMessage: "events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC is not read: the pod runs only lago_events_charged_in_advance_consumer. Set global.streaming_ingestion.usageAttributionConsumer"
 
+  - it: accepts the usage attribution topic unset in the events consumer env
+    set:
+      events-consumer-worker.extraEnv.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC: ""
+    asserts:
+      - hasDocuments:
+          count: 0
+
   - it: refuses a consumer worker without streaming ingestion
     set:
       global.streaming_ingestion.enabled: false
