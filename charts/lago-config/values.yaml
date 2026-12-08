@@ -438,6 +438,10 @@ global:
         # -- Kafka topic for security logs. Blank uses `security_logs`
         # @section -- Streaming Ingestion / Kafka
         securityLogs: ""
+        # -- Kafka topic for unprocessed events (dead-letter for pre-enrichment failures).
+        # lago-api fixes this name in `karafka.rb`, so the chart puts it in no ConfigMap
+        # @section -- Streaming Ingestion / Kafka
+        unprocessedEvents: unprocessed_events
         # Produced by the events processor
         # -- Kafka topic for enriched events. Blank uses `events_enriched`
         # @section -- Streaming Ingestion / Kafka

@@ -225,6 +225,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.productEventsRaw | string | `""` | Kafka topic for raw product events. In the ConfigMap only with `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_raw` |
 | global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers. In the ConfigMap only with `global.streaming_ingestion.walletRefreshConsumer` or `usageAlertsConsumer`. Blank uses `realtime_usage_triggers` |
 | global.streaming_ingestion.kafka.topics.securityLogs | string | `""` | Kafka topic for security logs. Blank uses `security_logs` |
+| global.streaming_ingestion.kafka.topics.unprocessedEvents | string | `"unprocessed_events"` | Kafka topic for unprocessed events (dead-letter for pre-enrichment failures). lago-api fixes this name in `karafka.rb`, so the chart puts it in no ConfigMap |
 | global.streaming_ingestion.kafka.topics.usageAttributionValues | string | `""` | Kafka topic for usage attribution values. In the ConfigMap only with `global.streaming_ingestion.usageAttributionConsumer`. Blank uses `usage_attribution_values` |
 | global.streaming_ingestion.kafka.topics.walletAlerts | string | `""` | Kafka topic for wallet alerts evaluation. In the ConfigMap only with `global.streaming_ingestion.walletAlertsConsumer`. Blank uses `wallet_alerts` |
 | global.streaming_ingestion.kafka.username | string | `""` | Kafka username (not required when using an external secret) |
