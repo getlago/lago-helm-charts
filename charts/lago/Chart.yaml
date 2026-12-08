@@ -94,6 +94,21 @@ dependencies:
     version: 2.1.4
     repository: "file://../lago-rails"
     condition: global.streaming_ingestion.walletAlertsConsumer
+  - name: lago-rails
+    alias: usage-attribution-consumer-worker
+    version: 2.1.4
+    repository: "file://../lago-rails"
+    condition: global.streaming_ingestion.usageAttributionConsumer
+  - name: lago-rails
+    alias: usage-alerts-consumer-worker
+    version: 2.1.4
+    repository: "file://../lago-rails"
+    condition: global.streaming_ingestion.usageAlertsConsumer
+  - name: lago-rails
+    alias: product-charged-in-advance-consumer-worker
+    version: 2.1.4
+    repository: "file://../lago-rails"
+    condition: global.streaming_ingestion.productChargedInAdvanceConsumer
   - name: lago-events-processor-worker
     alias: events-processor-worker
     version: 2.1.4

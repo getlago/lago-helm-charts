@@ -1,0 +1,23 @@
+suite: Test the create and delete topic Jobs take the topic names of the streaming ConfigMap,
+  plus any other key set under global.streaming_ingestion.kafka.topics.
+templates:
+  - templates/create-topic-job.yaml
+  - templates/delete-topic-job.yaml
+
+set:
+  global.streaming_ingestion.enabled: true
+  global.streaming_ingestion.kafka.bootstrapServers:
+    - kafka:9092
+  createTopics.enabled: true
+  deleteTopics.enabled: true
+
+tests:
+  - it: lists the default names, the switched topics and the extra keys
+    set:
+      global.streaming_ingestion.walletAlertsConsumer: true
+      global.streaming_ingestion.kafka.topics.eventsRaw: my_raw
+      global.streaming_ingestion.kafka.topics.unprocessedEvents: unprocessed_events
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].args[1]
+          pattern: 'topics="activity_logs api_logs events_charged_in_advance events_dead_letter events_enriched events_enriched_expanded my_raw security_logs unprocessed_events wallet_alerts"'

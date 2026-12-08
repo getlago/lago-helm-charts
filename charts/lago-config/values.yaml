@@ -297,16 +297,31 @@ global:
     # -- Enable streaming ingestion (ClickHouse + Kafka)
     # @section -- Streaming Ingestion
     enabled: false
-    # -- Expose the product events topics in the streaming ConfigMap, so that
-    # the events of product catalog organizations are produced to them. Set by
-    # the umbrella chart alongside the `product-events-processor-worker`.
+    # -- Run `product-events-processor-worker` and put the product events topics in the
+    # streaming ConfigMap. lago-api produces to `productEventsRaw` as soon as it is there
     # @section -- Streaming Ingestion
     productEventsProcessor: false
-    # -- Expose `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in the streaming ConfigMap,
-    # so that wallet changes are produced to the wallet alerts topic. Set by
-    # the umbrella chart alongside the `wallet-alerts-consumer-worker`.
+    # -- Run `product-charged-in-advance-consumer-worker` and put `productEventsChargedInAdvance`
+    # in the streaming ConfigMap. To turn the product events off, keep this on until the lag of
+    # `lago_product_events_charged_in_advance_consumer` is 0
+    # @section -- Streaming Ingestion
+    productChargedInAdvanceConsumer: false
+    # -- Run `wallet-alerts-consumer-worker` and put `walletAlerts` in the streaming ConfigMap.
+    # lago-api produces to the topic as soon as it is there. To turn it off without a loss, keep
+    # the Deployment (`helm.sh/resource-policy=keep`) with `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in its
+    # env, set this to false, upgrade, restart the other Lago pods, wait until the lag of
+    # `lago_wallet_alerts_consumer` is 0, then delete it
     # @section -- Streaming Ingestion
     walletAlertsConsumer: false
+    # -- Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap
+    # @section -- Streaming Ingestion
+    walletRefreshConsumer: false
+    # -- Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap
+    # @section -- Streaming Ingestion
+    usageAlertsConsumer: false
+    # -- Run `usage-attribution-consumer-worker` and put `usageAttributionValues` in the streaming ConfigMap
+    # @section -- Streaming Ingestion
+    usageAttributionConsumer: false
     # -- Name of an existing ConfigMap for streaming config
     # @section -- Streaming Ingestion
     configmap: ""
@@ -402,49 +417,66 @@ global:
       # @section -- Streaming Ingestion / Kafka
       bootstrapServers: []
       topics:
-        # -- Kafka topic for charged-in-advance events
+        # Produced by lago-api
+        # -- Kafka topic for raw events. Blank uses `events_raw`
         # @section -- Streaming Ingestion / Kafka
-        eventsChargedInAdvance: events_charged_in_advance
-        # -- Kafka topic for dead-letter events
+        eventsRaw: ""
+        # -- Kafka topic for raw product events. In the ConfigMap only with
+        # `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_raw`
         # @section -- Streaming Ingestion / Kafka
-        eventsDeadLetter: events_dead_letter
-        # -- Kafka topic for enriched events
+        productEventsRaw: ""
+        # -- Kafka topic for wallet alerts evaluation. In the ConfigMap only with
+        # `global.streaming_ingestion.walletAlertsConsumer`. Blank uses `wallet_alerts`
         # @section -- Streaming Ingestion / Kafka
-        eventsEnriched: events_enriched
-        # -- Kafka topic for expanded enriched events
+        walletAlerts: ""
+        # -- Kafka topic for activity logs. Blank uses `activity_logs`
         # @section -- Streaming Ingestion / Kafka
-        eventsEnrichedExpanded: events_enriched_expanded
-        # -- Kafka topic for raw events
+        activityLogs: ""
+        # -- Kafka topic for API logs. Blank uses `api_logs`
         # @section -- Streaming Ingestion / Kafka
-        eventsRaw: events_raw
-        # -- Kafka topic for raw product events
+        apiLogs: ""
+        # -- Kafka topic for security logs. Blank uses `security_logs`
         # @section -- Streaming Ingestion / Kafka
-        productEventsRaw: product_events_raw
-        # -- Kafka topic for enriched product events
-        # @section -- Streaming Ingestion / Kafka
-        productEventsEnriched: product_events_enriched
-        # -- Kafka topic for dead-letter product events
-        # @section -- Streaming Ingestion / Kafka
-        productEventsDeadLetter: product_events_dead_letter
-        # -- Kafka topic for product events charged in advance. Optional: blank (the default)
-        # charges no product event in advance
-        # @section -- Streaming Ingestion / Kafka
-        productEventsChargedInAdvance: ""
-        # -- Kafka topic for wallet alerts evaluation
-        # @section -- Streaming Ingestion / Kafka
-        walletAlerts: wallet_alerts
-        # -- Kafka topic for activity logs
-        # @section -- Streaming Ingestion / Kafka
-        activityLogs: activity_logs
-        # -- Kafka topic for API logs
-        # @section -- Streaming Ingestion / Kafka
-        apiLogs: api_logs
-        # -- Kafka topic for security logs
-        # @section -- Streaming Ingestion / Kafka
-        securityLogs: security_logs
-        # -- Kafka topic for unprocessed events (dead-letter for pre-enrichment failures)
+        securityLogs: ""
+        # -- Kafka topic for unprocessed events (dead-letter for pre-enrichment failures).
+        # lago-api fixes this name in `karafka.rb`, so the chart puts it in no ConfigMap
         # @section -- Streaming Ingestion / Kafka
         unprocessedEvents: unprocessed_events
+        # Produced by the events processor
+        # -- Kafka topic for enriched events. Blank uses `events_enriched`
+        # @section -- Streaming Ingestion / Kafka
+        eventsEnriched: ""
+        # -- Kafka topic for expanded enriched events. Blank uses `events_enriched_expanded`
+        # @section -- Streaming Ingestion / Kafka
+        eventsEnrichedExpanded: ""
+        # -- Kafka topic for dead-letter events. Blank uses `events_dead_letter`
+        # @section -- Streaming Ingestion / Kafka
+        eventsDeadLetter: ""
+        # -- Kafka topic for charged-in-advance events. Blank uses `events_charged_in_advance`
+        # @section -- Streaming Ingestion / Kafka
+        eventsChargedInAdvance: ""
+        # -- Kafka topic for usage attribution values. In the ConfigMap only with
+        # `global.streaming_ingestion.usageAttributionConsumer`. Blank uses `usage_attribution_values`
+        # @section -- Streaming Ingestion / Kafka
+        usageAttributionValues: ""
+        # Produced by the product events processor
+        # -- Kafka topic for enriched product events. In the ConfigMap only with
+        # `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_enriched`
+        # @section -- Streaming Ingestion / Kafka
+        productEventsEnriched: ""
+        # -- Kafka topic for dead-letter product events. In the ConfigMap only with
+        # `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_dead_letter`
+        # @section -- Streaming Ingestion / Kafka
+        productEventsDeadLetter: ""
+        # -- Kafka topic for product events charged in advance. In the ConfigMap only with
+        # `global.streaming_ingestion.productChargedInAdvanceConsumer`. Blank uses `product_events_charged_in_advance`
+        # @section -- Streaming Ingestion / Kafka
+        productEventsChargedInAdvance: ""
+        # Produced by a service outside this chart
+        # -- Kafka topic for realtime usage triggers. In the ConfigMap only with
+        # `global.streaming_ingestion.walletRefreshConsumer` or `usageAlertsConsumer`. Blank uses `realtime_usage_triggers`
+        # @section -- Streaming Ingestion / Kafka
+        realtimeUsageTriggers: ""
 
 configmap:
   # -- Create the ConfigMap (set to false when using an externally managed ConfigMap)

@@ -85,11 +85,35 @@ tests:
           value: clickhouse
 
   # ============================================================================
-  # LAGO_KAFKA_PRODUCT_{RAW,ENRICHED}_EVENTS_TOPIC and
-  # LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC (only with the product events
-  # processor; configurable, with defaults)
+  # Topic names: a blank key uses the key in snake_case, a set key wins
   # ============================================================================
-  - it: does not render the product events topics by default
+  - it: renders the default topic names in snake_case
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_RAW_EVENTS_TOPIC
+          value: events_raw
+      - equal:
+          path: data.LAGO_KAFKA_ENRICHED_EVENTS_EXPANDED_TOPIC
+          value: events_enriched_expanded
+      - equal:
+          path: data.LAGO_KAFKA_EVENTS_CHARGED_IN_ADVANCE_TOPIC
+          value: events_charged_in_advance
+      - equal:
+          path: data.LAGO_KAFKA_SECURITY_LOGS_TOPIC
+          value: security_logs
+
+  - it: renders a set topic name instead of the default
+    set:
+      global.streaming_ingestion.kafka.topics.eventsRaw: custom_raw
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_RAW_EVENTS_TOPIC
+          value: custom_raw
+
+  # ============================================================================
+  # Optional topics: each key renders only when its switch is on
+  # ============================================================================
+  - it: renders no optional topic by default
     asserts:
       - notExists:
           path: data.LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC
@@ -97,10 +121,19 @@ tests:
           path: data.LAGO_KAFKA_PRODUCT_ENRICHED_EVENTS_TOPIC
       - notExists:
           path: data.LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC
+      - notExists:
+          path: data.LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC
+      - notExists:
+          path: data.LAGO_KAFKA_WALLET_ALERTS_TOPIC
+      - notExists:
+          path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
+      - notExists:
+          path: data.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC
 
-  - it: defaults the product events topics when the product events processor is on
+  - it: renders the product events topics with productEventsProcessor
     set:
       global.streaming_ingestion.productEventsProcessor: true
+      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: custom_dlq
     asserts:
       - equal:
           path: data.LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC
@@ -110,61 +143,21 @@ tests:
           value: product_events_enriched
       - equal:
           path: data.LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC
-          value: product_events_dead_letter
-
-  - it: renders the product events topics when overridden
-    set:
-      global.streaming_ingestion.productEventsProcessor: true
-      global.streaming_ingestion.kafka.topics.productEventsRaw: product-events-raw
-      global.streaming_ingestion.kafka.topics.productEventsEnriched: product-events-enriched
-      global.streaming_ingestion.kafka.topics.productEventsDeadLetter: product-events-dead-letter
-    asserts:
-      - equal:
-          path: data.LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC
-          value: product-events-raw
-      - equal:
-          path: data.LAGO_KAFKA_PRODUCT_ENRICHED_EVENTS_TOPIC
-          value: product-events-enriched
-      - equal:
-          path: data.LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC
-          value: product-events-dead-letter
-
-  # ============================================================================
-  # LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC (only with the product
-  # events processor, and only once a topic name is set)
-  # ============================================================================
-  - it: does not render the product events charged in advance topic by default
-    set:
-      global.streaming_ingestion.productEventsProcessor: true
-    asserts:
+          value: custom_dlq
       - notExists:
           path: data.LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC
 
-  - it: renders the product events charged in advance topic when set
+  - it: renders LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC with productChargedInAdvanceConsumer
     set:
-      global.streaming_ingestion.productEventsProcessor: true
-      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: product_events_charged_in_advance
+      global.streaming_ingestion.productChargedInAdvanceConsumer: true
     asserts:
       - equal:
           path: data.LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC
           value: product_events_charged_in_advance
-
-  - it: does not render the product events charged in advance topic without the product events processor
-    set:
-      global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance: product_events_charged_in_advance
-    asserts:
       - notExists:
-          path: data.LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC
+          path: data.LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC
 
-  # ============================================================================
-  # LAGO_KAFKA_WALLET_ALERTS_TOPIC (only with the wallet alerts consumer)
-  # ============================================================================
-  - it: does not render LAGO_KAFKA_WALLET_ALERTS_TOPIC by default
-    asserts:
-      - notExists:
-          path: data.LAGO_KAFKA_WALLET_ALERTS_TOPIC
-
-  - it: renders LAGO_KAFKA_WALLET_ALERTS_TOPIC when the wallet alerts consumer is on
+  - it: renders LAGO_KAFKA_WALLET_ALERTS_TOPIC with walletAlertsConsumer
     set:
       global.streaming_ingestion.walletAlertsConsumer: true
     asserts:
@@ -172,11 +165,40 @@ tests:
           path: data.LAGO_KAFKA_WALLET_ALERTS_TOPIC
           value: wallet_alerts
 
-  - it: renders an overridden wallet alerts topic
+  - it: renders LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC with walletRefreshConsumer
     set:
-      global.streaming_ingestion.walletAlertsConsumer: true
-      global.streaming_ingestion.kafka.topics.walletAlerts: custom_wallet_alerts
+      global.streaming_ingestion.walletRefreshConsumer: true
     asserts:
       - equal:
-          path: data.LAGO_KAFKA_WALLET_ALERTS_TOPIC
-          value: custom_wallet_alerts
+          path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
+          value: realtime_usage_triggers
+
+  - it: renders LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC with usageAlertsConsumer
+    set:
+      global.streaming_ingestion.usageAlertsConsumer: true
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
+          value: realtime_usage_triggers
+
+  - it: renders LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC with usageAttributionConsumer
+    set:
+      global.streaming_ingestion.usageAttributionConsumer: true
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC
+          value: usage_attribution_values
+
+  - it: refuses a set optional topic with its switch off
+    set:
+      global.streaming_ingestion.kafka.topics.walletAlerts: custom_walletAlerts
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.walletAlerts requires global.streaming_ingestion.walletAlertsConsumer: without it the topic is not in the streaming ConfigMap"
+
+  - it: refuses the realtime usage triggers topic with both switches off
+    set:
+      global.streaming_ingestion.kafka.topics.realtimeUsageTriggers: t
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires global.streaming_ingestion.walletRefreshConsumer or usageAlertsConsumer: without it the topic is not in the streaming ConfigMap"

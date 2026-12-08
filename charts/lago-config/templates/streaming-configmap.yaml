@@ -25,26 +25,8 @@ data:
   {{- with $kafka.consumerGroupEventsProcessor }}
   LAGO_KAFKA_CONSUMER_GROUP_EVENTS_PROCESSOR: {{ . }}
   {{- end }}
-  LAGO_KAFKA_ENRICHED_EVENTS_EXPANDED_TOPIC: {{ $kafka.topics.eventsEnrichedExpanded }}
-  LAGO_KAFKA_ENRICHED_EVENTS_TOPIC: {{ $kafka.topics.eventsEnriched }}
-  LAGO_KAFKA_EVENTS_CHARGED_IN_ADVANCE_TOPIC: {{ $kafka.topics.eventsChargedInAdvance }}
-  LAGO_KAFKA_EVENTS_DEAD_LETTER_TOPIC: {{ $kafka.topics.eventsDeadLetter }}
-  LAGO_KAFKA_RAW_EVENTS_TOPIC: {{ $kafka.topics.eventsRaw }}
-  {{- /* lago-api produces product events as soon as the raw topic is set,
-         so only expose the topics once the processor that reads them is
-         deployed. */}}
-  {{- if .Values.global.streaming_ingestion.productEventsProcessor }}
-  LAGO_KAFKA_PRODUCT_RAW_EVENTS_TOPIC: {{ $kafka.topics.productEventsRaw }}
-  LAGO_KAFKA_PRODUCT_ENRICHED_EVENTS_TOPIC: {{ $kafka.topics.productEventsEnriched }}
-  LAGO_KAFKA_PRODUCT_EVENTS_DEAD_LETTER_TOPIC: {{ $kafka.topics.productEventsDeadLetter }}
-  {{- with $kafka.topics.productEventsChargedInAdvance }}
-  LAGO_KAFKA_PRODUCT_EVENTS_CHARGED_IN_ADVANCE_TOPIC: {{ . }}
-  {{- end }}
-  {{- end }}
-  {{- /* lago-api produces wallet alerts as soon as the topic is set, so only
-         expose it once the consumer that reads it is deployed. */}}
-  {{- if .Values.global.streaming_ingestion.walletAlertsConsumer }}
-  LAGO_KAFKA_WALLET_ALERTS_TOPIC: {{ $kafka.topics.walletAlerts }}
+  {{- range $env, $topic := include "lago-config.streaming.topics" . | fromJson }}
+  {{ $env }}: {{ $topic }}
   {{- end }}
   {{- with $kafka.saslMechanisms }}
   LAGO_KAFKA_SCRAM_ALGORITHM: {{ $kafka.saslMechanisms }}
@@ -54,9 +36,6 @@ data:
   LAGO_KAFKA_SECURITY_PROTOCOL: {{ $kafka.securityProtocol }}
   {{- end }}
   LAGO_KAFKA_TLS: {{ $kafka.tls | quote }}
-  LAGO_KAFKA_ACTIVITY_LOGS_TOPIC: {{ $kafka.topics.activityLogs }}
-  LAGO_KAFKA_API_LOGS_TOPIC: {{ $kafka.topics.apiLogs }}
-  LAGO_KAFKA_SECURITY_LOGS_TOPIC: {{ $kafka.topics.securityLogs }}
   {{- with $kafka.clickhouseConsumerGroup }}
   LAGO_KAFKA_CLICKHOUSE_CONSUMER_GROUP: {{ . }}
   {{- end }}
