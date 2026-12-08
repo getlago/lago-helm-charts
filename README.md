@@ -12,6 +12,11 @@ supported — install 2.x as a new release and point it at your existing databas
 1.x is frozen on the [`v1`](https://github.com/getlago/lago-helm-charts/tree/v1) branch and
 still receives fixes. Its last release is 1.28.0.
 
+## Upgrading
+
+Before you upgrade a 2.x release, read [UPGRADING.md](UPGRADING.md). 2.2.0 changes the
+streaming consumer workers.
+
 ## Prerequisites
 
 - Kubernetes 1.19+
