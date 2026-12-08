@@ -77,5 +77,5 @@ dependencies:
 - name: lago-rails
   repository: file://../lago-rails
   version: 2.1.4
-digest: sha256:0d977a5e99d7bf9065be46c6c4e66d8310bf61e285db0d325fb9fc8e3f9f726f
-generated: "2026-12-04T12:32:42.851372+01:00"
+digest: sha256:25144f54bf5029183c0ce71b7696aeb38d0c4e4f1eb5c71e4d3c6f091bd8472e
+generated: "2026-12-04T14:50:27.030304029+02:00"

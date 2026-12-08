@@ -54,7 +54,12 @@ spec:
           args:
             - -c
             - |
-              topics="{{ values .Values.global.streaming_ingestion.kafka.topics | join " " }}"
+              {{- /* The topics of the ConfigMap, plus any other key set under kafka.topics. */}}
+              {{- $topics := values (include "lago-config.streaming.topics" . | fromJson) }}
+              {{- range $name := values .Values.global.streaming_ingestion.kafka.topics }}
+              {{- if $name }}{{ $topics = append $topics $name }}{{ end }}
+              {{- end }}
+              topics="{{ $topics | uniq | sortAlpha | join " " }}"
               echo "Deleting Kafka topics: $topics"
               {{- .Files.Get "scripts/delete-topics.sh" | nindent 14 }}
           env:
