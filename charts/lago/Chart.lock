@@ -1,81 +1,81 @@
 dependencies:
 - name: lago-config
   repository: file://../lago-config
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-front
   repository: file://../lago-front
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-pdf
   repository: file://../lago-pdf
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-events-processor-worker
   repository: file://../lago-events-processor-worker
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-events-processor-worker
   repository: file://../lago-events-processor-worker
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
-digest: sha256:25144f54bf5029183c0ce71b7696aeb38d0c4e4f1eb5c71e4d3c6f091bd8472e
-generated: "2026-12-04T14:50:27.030304029+02:00"
+  version: 2.2.0
+digest: sha256:e3dd5925e21acfbef966417035e969907fe672fbf4bbd975a2ccf8ae22a46472
+generated: "2026-12-08T14:34:17.989342234Z"

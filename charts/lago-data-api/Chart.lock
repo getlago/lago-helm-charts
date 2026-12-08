@@ -1,6 +1,6 @@
 dependencies:
 - name: lago-data-config
   repository: file://../lago-data-config
-  version: 2.1.4
-digest: sha256:323b24553a4c0903209bdc92455f5becca536e3cb2a19b22ca53e57efd5afa3c
-generated: "2026-11-06T16:27:44.434176596Z"
+  version: 2.2.0
+digest: sha256:74d138506fa43b8fcfb9a7b49cbfff4db4a806e98692d44c16d2e24cf5ef9634
+generated: "2026-12-08T14:34:17.776886351Z"

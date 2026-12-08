@@ -1,9 +1,9 @@
 dependencies:
 - name: lago-config
   repository: file://../lago-config
-  version: 2.1.4
+  version: 2.2.0
 - name: lago-rails
   repository: file://../lago-rails
-  version: 2.1.4
-digest: sha256:f2a1f13ee058f8d0bb3d8adde4a66f2167a3821890d5d404ece3ee3171392b0f
-generated: "2026-11-06T16:27:44.480365204Z"
+  version: 2.2.0
+digest: sha256:250c2a4c73cfb41faaf87edf2fe20ef6268398a0e5db6592e0b7ddf5bd0e9e1e
+generated: "2026-12-08T14:34:17.824517744Z"
