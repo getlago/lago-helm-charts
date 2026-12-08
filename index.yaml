@@ -5,6 +5,144 @@ entries:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
     appVersion: v1.41.2
+    created: "2026-12-08T14:35:36.03023718Z"
+    dependencies:
+    - alias: config
+      name: lago-config
+      repository: file://../lago-config
+      version: 2.2.0
+    - alias: api
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: front
+      name: lago-front
+      repository: file://../lago-front
+      version: 2.2.0
+    - alias: worker
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: clock
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: analytics-worker
+      condition: global.sidekiq.queues.analytics
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: billing-worker
+      condition: global.sidekiq.queues.billing
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: clock-worker
+      condition: global.sidekiq.queues.clock
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: events-worker
+      condition: global.sidekiq.queues.events
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: webhook-worker
+      condition: global.sidekiq.queues.webhook
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: webhook-alert-worker
+      condition: global.sidekiq.queues.webhookAlert
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: pdf
+      condition: pdf.enabled
+      name: lago-pdf
+      repository: file://../lago-pdf
+      version: 2.2.0
+    - alias: pdf-worker
+      condition: global.sidekiq.queues.pdf
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: events-consumer-worker
+      condition: global.streaming_ingestion.enabled
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: wallet-refresh-consumer-worker
+      condition: global.streaming_ingestion.walletRefreshConsumer
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: wallet-alerts-consumer-worker
+      condition: global.streaming_ingestion.walletAlertsConsumer
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: usage-attribution-consumer-worker
+      condition: global.streaming_ingestion.usageAttributionConsumer
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: usage-alerts-consumer-worker
+      condition: global.streaming_ingestion.usageAlertsConsumer
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: product-charged-in-advance-consumer-worker
+      condition: global.streaming_ingestion.productChargedInAdvanceConsumer
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: events-processor-worker
+      condition: global.streaming_ingestion.enabled
+      name: lago-events-processor-worker
+      repository: file://../lago-events-processor-worker
+      version: 2.2.0
+    - alias: product-events-processor-worker
+      condition: global.streaming_ingestion.productEventsProcessor
+      name: lago-events-processor-worker
+      repository: file://../lago-events-processor-worker
+      version: 2.2.0
+    - alias: alerts-worker
+      condition: global.sidekiq.queues.alerts
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: wallets-worker
+      condition: global.sidekiq.queues.wallets
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: dedicated-worker
+      condition: global.sidekiq.queues.dedicated.enabled
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: ai-agent-worker
+      condition: global.sidekiq.queues.aiAgent
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    - alias: streaming-worker
+      condition: global.sidekiq.queues.streaming
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: fbcf0b95a61cd89723314e222ff8e3848ef7427c1188d4aa6dd813001f63e064
+    name: lago
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-2.2.0.tgz
+    version: 2.2.0
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: v1.41.2
     created: "2026-11-06T16:28:50.769066517Z"
     dependencies:
     - alias: config
@@ -4495,6 +4633,17 @@ entries:
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
+    created: "2026-12-08T14:35:36.031203852Z"
+    description: A Helm chart for Kubernetes
+    digest: fa98df778801e4858a4d99de4169b5aec8def842b16525d3b5ee1267dac91b58
+    name: lago-config
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-config-2.2.0.tgz
+    version: 2.2.0
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
     created: "2026-11-06T16:28:50.769949751Z"
     description: A Helm chart for Kubernetes
     digest: 6326e4c8dd4c06e6c95a024d62fe515e02057d70944e82cfab2744fcf8269cba
@@ -4955,6 +5104,26 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.4.0/lago-config-0.4.0.tgz
     version: 0.4.0
   lago-data:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    created: "2026-12-08T14:35:36.032516332Z"
+    dependencies:
+    - alias: data-config
+      name: lago-data-config
+      repository: file://../lago-data-config
+      version: 2.2.0
+    - alias: data-api
+      name: lago-data-api
+      repository: file://../lago-data-api
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: a6ea7064f278ed4712e151d2d4534a2912172d7459a1950481effa5e52ba6062
+    name: lago-data
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -6310,15 +6479,33 @@ entries:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
     appVersion: 0.1.0
-    created: "2026-11-06T16:28:50.771653391Z"
+    created: "2026-12-08T14:35:36.033354155Z"
     description: A Helm chart for Kubernetes
-    digest: 58f1b2d4de51fcc6578673fc1b5ab989285a1b8fe6695858d01fcba7aa400f7c
+    digest: bd54e36c03ee8bdb4211ac3dbf1605599ce31747ab2db20a52bd94f291f5934f
     name: lago-data-agent
     type: application
     urls:
-    - https://github.com/getlago/lago-helm-charts/releases/download/v2.1.4/lago-data-agent-0.5.7.tgz
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-agent-0.5.7.tgz
     version: 0.5.7
   lago-data-api:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-08T14:35:36.03463219Z"
+    dependencies:
+    - alias: config
+      condition: config.enabled
+      name: lago-data-config
+      repository: file://../lago-data-config
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: a882ad09bfac0d7559920523e086221cfab477b8412e34a55be965fce6f569e0
+    name: lago-data-api
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-api-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -7076,6 +7263,17 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.4.0/lago-data-api-0.4.0.tgz
     version: 0.4.0
   lago-data-config:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    created: "2026-12-08T14:35:36.03494666Z"
+    description: A Helm chart for Kubernetes
+    digest: 249d9e61029a4c2200ab3b04fd79753a25c32790cf9995fe697d9b049d8b3807
+    name: lago-data-config
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-config-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -8154,6 +8352,16 @@ entries:
   lago-data-rev-rec:
   - apiVersion: v2
     appVersion: 0.5.1
+    created: "2026-12-08T14:35:36.035487564Z"
+    description: Apache Beam revenue-recognition pipeline on Flink
+    digest: 4eabd35fcbe373c6c4e9e88ee5adf62d85f7cfb6f43a15840003d901bf294b66
+    name: lago-data-rev-rec
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-rev-rec-2.2.0.tgz
+    version: 2.2.0
+  - apiVersion: v2
+    appVersion: 0.5.1
     created: "2026-11-06T16:28:50.774013262Z"
     description: Apache Beam revenue-recognition pipeline on Flink
     digest: bc606636056d4b170f2eec5fa71323d351d2dc4e634a863a08ece9d13712f1d0
@@ -8523,6 +8731,18 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.5.4/lago-data-rev-rec-0.5.1.tgz
     version: 0.5.1
   lago-data-superset:
+  - apiVersion: v2
+    appVersion: 6.0.0
+    created: "2026-12-08T14:35:36.035970959Z"
+    description: 'Lago''s custom Apache Superset — a content-free machinery image
+      plus a separate assets image staged into /assets by an init-container. Config
+      is fully decoupled: all env is supplied via extraEnv / extraEnvFrom.'
+    digest: 86d2a9cfb922eb96e3349cfdd0df08dda86351107aea91ff1e58cbb5f0e5f3bc
+    name: lago-data-superset
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-data-superset-2.2.0.tgz
+    version: 2.2.0
   - apiVersion: v2
     appVersion: 6.0.0
     created: "2026-11-06T16:28:50.774510513Z"
@@ -9513,6 +9733,24 @@ entries:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
     appVersion: v1.41.2
+    created: "2026-12-08T14:35:36.03792426Z"
+    dependencies:
+    - alias: config
+      condition: config.enabled
+      name: lago-config
+      repository: file://../lago-config
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: 5a36f8556445a42642cced8089c081ea77056d042bbebc5a69f280a7ccf1c5d4
+    name: lago-events-processor-worker
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-events-processor-worker-2.2.0.tgz
+    version: 2.2.0
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: v1.41.2
     created: "2026-11-06T16:28:50.776003909Z"
     dependencies:
     - alias: config
@@ -10266,6 +10504,24 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.4.0/lago-events-processor-worker-0.4.0.tgz
     version: 0.4.0
   lago-front:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: v1.41.0
+    created: "2026-12-08T14:35:36.03948208Z"
+    dependencies:
+    - alias: config
+      condition: config.enabled
+      name: lago-config
+      repository: file://../lago-config
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: e05b4e3cd31eab8acc6fb4b0104aae1837215a50e5ddf9a9063240784bc22d3b
+    name: lago-front
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-front-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -11027,6 +11283,18 @@ entries:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
     appVersion: 0.1.0
+    created: "2026-12-08T14:35:36.040151762Z"
+    description: A Helm chart for Kubernetes
+    digest: 16121d4c6f84d8aad214a8d3c9735b8354baf42edc79a6d67079b99e14b4e706
+    name: lago-mcp-server
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-mcp-server-2.2.0.tgz
+    version: 2.2.0
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: 0.1.0
     created: "2026-11-06T16:28:50.777828476Z"
     description: A Helm chart for Kubernetes
     digest: 8d97b7a2ed7249bfce9f0083b89eb45e98e0cb2155cc4c0f780dcf9a9a6ef834
@@ -11538,6 +11806,29 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/lago-mcp-server-0.1.0/lago-mcp-server-0.1.0.tgz
     version: 0.1.0
   lago-pdf:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: "8.32"
+    created: "2026-12-08T14:35:36.044534629Z"
+    dependencies:
+    - alias: config
+      condition: config.enabled
+      name: lago-config
+      repository: file://../lago-config
+      version: 2.2.0
+    - alias: worker
+      condition: worker.enabled
+      name: lago-rails
+      repository: file://../lago-rails
+      version: 2.2.0
+    description: A Helm chart for the Lago PDF stack (Gotenberg + optional Rails worker)
+    digest: 44864ba9aeff3a5c067b0cfc3711d82c2b577586097ad96f9391fa9e3862e7ae
+    name: lago-pdf
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-pdf-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -12509,6 +12800,24 @@ entries:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
     appVersion: v1.41.2
+    created: "2026-12-08T14:35:36.046684438Z"
+    dependencies:
+    - alias: config
+      condition: config.enabled
+      name: lago-config
+      repository: file://../lago-config
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: 99f028d265db3baa88d1ffc1e702240f026e23648d8edb5d8501c35d294dc254
+    name: lago-rails
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-rails-2.2.0.tgz
+    version: 2.2.0
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    appVersion: v1.41.2
     created: "2026-11-06T16:28:50.784282175Z"
     dependencies:
     - alias: config
@@ -13262,6 +13571,25 @@ entries:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.4.0/lago-rails-0.4.0.tgz
     version: 0.4.0
   lago-staging:
+  - annotations:
+      org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
+    apiVersion: v2
+    created: "2026-12-08T14:35:36.056844528Z"
+    dependencies:
+    - name: lago
+      repository: file://../lago
+      version: 2.2.0
+    - condition: global.data.enabled
+      name: lago-data
+      repository: file://../lago-data
+      version: 2.2.0
+    description: A Helm chart for Kubernetes
+    digest: 8e511b3f86063814ce0fa1f43aef528c7fee6b1f37b665846a5f847c0edaf5bd
+    name: lago-staging
+    type: application
+    urls:
+    - https://github.com/getlago/lago-helm-charts/releases/download/v2.2.0/lago-staging-2.2.0.tgz
+    version: 2.2.0
   - annotations:
       org.opencontainers.image.source: https://github.com/getlago/lago-helm-charts
     apiVersion: v2
@@ -14060,4 +14388,4 @@ entries:
     urls:
     - https://github.com/getlago/lago-helm-charts/releases/download/v0.4.0/lago-staging-0.4.0.tgz
     version: 0.4.0
-generated: "2026-11-06T16:28:50.761027987Z"
+generated: "2026-12-08T14:35:36.021562104Z"
