@@ -376,8 +376,9 @@ global:
     # upgrades. First, with this still true, set `wallet-alerts-consumer-worker.annotations` to
     # `helm.sh/resource-policy: keep` (and `argocd.argoproj.io/sync-options: Prune=false` with
     # Argo CD) and `wallet-alerts-consumer-worker.extraEnv.LAGO_KAFKA_WALLET_ALERTS_TOPIC` to the
-    # topic name, and upgrade. Then set this to false, upgrade, restart the other Lago pods, wait
-    # until the lag of `lago_wallet_alerts_consumer` is 0, and delete the kept Deployment
+    # topic name (`kafka.topics.walletAlerts`, `wallet_alerts` when blank), and upgrade. Then
+    # set this to false, upgrade, restart the other Lago pods, wait until the lag of
+    # `lago_wallet_alerts_consumer` is 0, and delete the kept Deployment
     # @section -- Streaming Ingestion
     walletAlertsConsumer: false
     # -- Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap

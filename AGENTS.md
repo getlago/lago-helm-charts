@@ -216,8 +216,9 @@ set it in the worker's `extraEnv` (see `usage-alerts-consumer-worker`).
        # `invoice-events-consumer-worker.annotations` to `helm.sh/resource-policy: keep` (and
        # `argocd.argoproj.io/sync-options: Prune=false` with Argo CD) and
        # `invoice-events-consumer-worker.extraEnv.LAGO_KAFKA_INVOICE_EVENTS_TOPIC` to the topic
-       # name, and upgrade. Then set this to false, upgrade, restart the other Lago pods, wait until
-       # the lag of `lago_invoice_events_consumer` is 0, and delete the kept Deployment
+       # name (`kafka.topics.invoiceEvents`, `invoice_events` when blank), and upgrade. Then set
+       # this to false, upgrade, restart the other Lago pods, wait until the lag of
+       # `lago_invoice_events_consumer` is 0, and delete the kept Deployment
        # @section -- Streaming Ingestion
        invoiceEventsConsumer: false
    ```
