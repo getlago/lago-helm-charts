@@ -372,10 +372,13 @@ global:
     # @section -- Streaming Ingestion
     productChargedInAdvanceConsumer: false
     # -- Run `wallet-alerts-consumer-worker` and put `walletAlerts` in the streaming ConfigMap.
-    # lago-api produces to the topic as soon as it is there. To turn it off without a loss, keep
-    # the Deployment (`helm.sh/resource-policy=keep`) with `LAGO_KAFKA_WALLET_ALERTS_TOPIC` in its
-    # env, set this to false, upgrade, restart the other Lago pods, wait until the lag of
-    # `lago_wallet_alerts_consumer` is 0, then delete it
+    # lago-api produces to the topic as soon as it is there. To turn it off without a loss, use two
+    # upgrades. First, with this still true, set `wallet-alerts-consumer-worker.annotations` to
+    # `helm.sh/resource-policy: keep` (and `argocd.argoproj.io/sync-options: Prune=false` with
+    # Argo CD) and `wallet-alerts-consumer-worker.extraEnv.LAGO_KAFKA_WALLET_ALERTS_TOPIC` to the
+    # topic name (`kafka.topics.walletAlerts`, `wallet_alerts` when blank), and upgrade. Then
+    # set this to false, upgrade, restart the other Lago pods, wait until the lag of
+    # `lago_wallet_alerts_consumer` is 0, and delete the kept Deployment
     # @section -- Streaming Ingestion
     walletAlertsConsumer: false
     # -- Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap

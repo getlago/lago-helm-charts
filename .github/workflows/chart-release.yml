@@ -38,6 +38,24 @@ jobs:
       - name: Update chart dependencies
         run: .github/scripts/release.sh update_deps
 
+      # The READMEs show the chart version, so the bump commit regenerates
+      # them. Without it, every release left them one version behind.
+      - name: Install helm-docs
+        env:
+          # Bump the version and the sha256 together. The sha256 is the
+          # Linux_x86_64 tarball line of the release's checksums.txt.
+          HELM_DOCS_VERSION: 1.14.2
+          HELM_DOCS_SHA256: a8cf72ada34fad93285ba2a452b38bdc5bd52cc9a571236244ec31022928d6cc
+        run: |
+          curl -fsSLo /tmp/helm-docs.tar.gz \
+            "https://github.com/norwoodj/helm-docs/releases/download/v${HELM_DOCS_VERSION}/helm-docs_${HELM_DOCS_VERSION}_Linux_x86_64.tar.gz"
+          echo "${HELM_DOCS_SHA256}  /tmp/helm-docs.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/helm-docs.tar.gz -C /tmp helm-docs
+          sudo install /tmp/helm-docs /usr/local/bin/helm-docs
+
+      - name: Regenerate chart READMEs
+        run: helm-docs -c charts -s file
+
       - name: Commit, tag, and push
         run: .github/scripts/release.sh commit_and_tag "$VERSION"
 
