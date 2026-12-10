@@ -1,7 +1,6 @@
 # lago-front
 
 ![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.56.0](https://img.shields.io/badge/AppVersion-v1.56.0-informational?style=flat-square)
->>>>>>> 75d5cf6 (feat(lago-front): follow global.lago.version, default to the first hardened release)
 
 A Helm chart for Kubernetes
 
