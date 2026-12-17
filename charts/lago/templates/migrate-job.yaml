@@ -123,8 +123,10 @@ spec:
                   name: {{ include "lago.secretName" . }}
                   key: signing.hmac
               {{- end }}
+            {{- if or .Values.global.redis.uri (not (dig "redis" "sentinels" "" .Values.global)) }}
             - name: REDIS_URL
               value: {{ .Values.global.redis.uri }}
+            {{- end }}
             - name: REDIS_PASSWORD
               {{- with .Values.global.redis.password }}
               value: {{ . }}
@@ -135,6 +137,7 @@ spec:
                   key: redis.password
                   optional: true
               {{- end }}
+            {{- include "lago-config.redisSentinelEnv" (dict "secret" (include "lago.secretName" .) "configMap" (include "lago.configMapName" .) "Values" .Values) | nindent 12 }}
             {{- range $name, $val := .Values.migrate.extraEnv }}
             {{- if kindIs "map" $val }}
             - name: {{ $name }}

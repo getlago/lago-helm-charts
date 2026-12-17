@@ -151,17 +151,23 @@ spec:
                 secretKeyRef:
                   name: {{ include "lago-rails.secretName" . }}
                   key: signing.rsa
+            {{- if or .Values.global.redis.uri (not (dig "redis" "sentinels" "" .Values.global)) }}
             - name: REDIS_URL
               valueFrom:
                 configMapKeyRef:
                   name: {{ include "lago-rails.configMapName" . }}
                   key: redis.uri
+                  {{- if not .Values.global.redis.uri }}
+                  optional: true
+                  {{- end }}
+            {{- end }}
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ include "lago-rails.secretName" . }}
                   key: redis.password
                   optional: true
+            {{- include "lago-config.redisSentinelEnv" (dict "secret" (include "lago-rails.secretName" .) "configMap" (include "lago-rails.configMapName" .) "Values" .Values) | nindent 12 }}
             - name: LAGO_REDIS_CACHE_URL
               valueFrom:
                 configMapKeyRef:

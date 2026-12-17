@@ -18,11 +18,26 @@ data:
   {{- with .Values.global.redis.uri }}
   redis.uri: {{ . }}
   {{- end }}
+  {{- with (dig "redis" "sentinels" "" .Values.global) }}
+  redis.sentinels: {{ . | quote }}
+  {{- end }}
+  {{- with (dig "redis" "masterName" "" .Values.global) }}
+  redis.masterName: {{ . | quote }}
+  {{- end }}
   {{- with .Values.global.redisCache.uri }}
   redisCache.uri: {{ . }}
   {{- end }}
+  {{- with (dig "redisCache" "sentinels" "" .Values.global) }}
+  redisCache.sentinels: {{ . | quote }}
+  {{- end }}
+  {{- with (dig "redisCache" "masterName" "" .Values.global) }}
+  redisCache.masterName: {{ . | quote }}
+  {{- end }}
   {{- with .Values.global.redisStore.uri }}
   redisStore.uri: {{ . }}
+  {{- end }}
+  {{- with (dig "redisCable" "uri" "" .Values.global) }}
+  redisCable.uri: {{ . | quote }}
   {{- end }}
   {{- with .Values.global.urls.pdf }}
   pdf.endpoint: {{ . }}
