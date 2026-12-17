@@ -483,6 +483,22 @@ style.
   Annotations come only from values, gated with `with`.
 - **Helper names:** `<chart>.fullname`, `<chart>.labels`,
   `<chart>.selectorLabels`, `<chart>.serviceAccountName`.
+- **Container `command` / `args`:** both default to `[]`, never to null or an
+  empty key, so the value type is known. Render each one in its own
+  multi-line `with` block, so the image ENTRYPOINT and CMD run by default.
+  Reference: `charts/lago-front/templates/deployment.yaml`. Exception: when
+  one image serves several roles, the default command picks the role
+  (lago-rails: API, worker, clock).
+- **Changing a default that breaks running deployments** (a start command, a
+  port, an image layout) takes two releases. First release: keep the old
+  default, document the next one in the value's helm-docs comment, and print
+  a warning from `NOTES.txt` while the old setting is in use. Helm shows only
+  the top-level chart's NOTES, so a subchart warning lives in a named template
+  that the umbrella's `NOTES.txt` also includes. Argo CD never shows NOTES, so
+  add the same warning to the GitHub release notes. Next major release:
+  change the default, and `fail` on a setting that no longer works.
+  Reference: `lago-data-api.debianImageWarning` in
+  `charts/lago-data-api/templates/_helpers.tpl`.
 
 ## Versioning
 
