@@ -1,0 +1,44 @@
+suite: Redis Sentinel env on Rails pods
+templates:
+  - templates/deployment.yaml
+
+set:
+  global.lago.env: production
+  global.lago.version: v1.0.0
+  global.urls.api: http://api.test
+  global.urls.front: http://front.test
+  global.database.uri: postgresql://localhost
+  global.encryption.key: test-key
+  global.encryption.salt: test-salt
+  global.signing.hmac: test-hmac
+  global.signing.rsa: test-rsa
+  global.redis.uri: redis://localhost
+
+tests:
+  - it: should keep REDIS_URL when a direct uri is set
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "REDIS_URL")].valueFrom.configMapKeyRef.key
+          value: redis.uri
+      - isNull:
+          path: spec.template.spec.containers[0].env[?(@.name == "REDIS_URL")].valueFrom.configMapKeyRef.optional
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_SIDEKIQ_SENTINELS")].valueFrom.configMapKeyRef.key
+          value: redis.sentinels
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_SIDEKIQ_SENTINELS")].valueFrom.configMapKeyRef.optional
+          value: true
+
+  - it: should drop REDIS_URL when only Sentinel addresses are set
+    set:
+      global.redis.uri: ""
+      global.redis.sentinels: "sentinel-a:26379,sentinel-b:26379"
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env[?(@.name == "REDIS_URL")]
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_SIDEKIQ_SENTINEL_PASSWORD")].valueFrom.secretKeyRef.key
+          value: redis.sentinelPassword
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_CABLE_URL")].valueFrom.configMapKeyRef.key
+          value: redisCable.uri

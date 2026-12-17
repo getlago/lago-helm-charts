@@ -1,0 +1,35 @@
+suite: Redis Sentinel env on the migration job
+templates:
+  - templates/migrate-job.yaml
+
+set:
+  migrate.enabled: true
+  global.lago.env: production
+  global.lago.version: v1.0.0
+  global.database.uri: postgresql://localhost
+  global.encryption.key: test-key
+  global.encryption.salt: test-salt
+  global.signing.hmac: test-hmac
+  global.signing.rsa: test-rsa
+  global.redis.uri: redis://localhost
+
+tests:
+  - it: should keep REDIS_URL when a direct uri is set
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "REDIS_URL")].value
+          value: redis://localhost
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_CACHE_SENTINELS")].valueFrom.configMapKeyRef.optional
+          value: true
+
+  - it: should drop REDIS_URL when only Sentinel addresses are set
+    set:
+      global.redis.uri: ""
+      global.redis.sentinels: "sentinel-a:26379"
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].env[?(@.name == "REDIS_URL")]
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "LAGO_REDIS_SIDEKIQ_SENTINELS")].valueFrom.configMapKeyRef.key
+          value: redis.sentinels

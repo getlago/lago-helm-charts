@@ -154,3 +154,72 @@ A set optional topic with its switch off fails the render.
 {{- end }}
 {{- toJson $out -}}
 {{- end }}
+
+{{/*
+Optional Redis Sentinel and ActionCable env vars.
+Sidekiq uses LAGO_REDIS_SIDEKIQ_SENTINELS. The cache uses LAGO_REDIS_CACHE_SENTINELS.
+ActionCable uses LAGO_REDIS_CABLE_URL and falls back to REDIS_URL when that is unset.
+Refs are optional so an external Secret or ConfigMap can supply the keys.
+*/}}
+{{- define "lago-config.redisSentinelEnv" -}}
+- name: LAGO_REDIS_SIDEKIQ_SENTINELS
+  valueFrom:
+    configMapKeyRef:
+      name: {{ .configMap }}
+      key: redis.sentinels
+      optional: true
+- name: LAGO_REDIS_SIDEKIQ_MASTER_NAME
+  valueFrom:
+    configMapKeyRef:
+      name: {{ .configMap }}
+      key: redis.masterName
+      optional: true
+- name: LAGO_REDIS_SIDEKIQ_SENTINEL_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secret }}
+      key: redis.sentinelUsername
+      optional: true
+- name: LAGO_REDIS_SIDEKIQ_SENTINEL_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secret }}
+      key: redis.sentinelPassword
+      optional: true
+- name: LAGO_REDIS_CACHE_SENTINELS
+  valueFrom:
+    configMapKeyRef:
+      name: {{ .configMap }}
+      key: redisCache.sentinels
+      optional: true
+- name: LAGO_REDIS_CACHE_MASTER_NAME
+  valueFrom:
+    configMapKeyRef:
+      name: {{ .configMap }}
+      key: redisCache.masterName
+      optional: true
+- name: LAGO_REDIS_CACHE_SENTINEL_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secret }}
+      key: redisCache.sentinelUsername
+      optional: true
+- name: LAGO_REDIS_CACHE_SENTINEL_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secret }}
+      key: redisCache.sentinelPassword
+      optional: true
+- name: LAGO_REDIS_CABLE_URL
+  valueFrom:
+    configMapKeyRef:
+      name: {{ .configMap }}
+      key: redisCable.uri
+      optional: true
+- name: LAGO_REDIS_CABLE_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ .secret }}
+      key: redisCable.password
+      optional: true
+{{- end }}

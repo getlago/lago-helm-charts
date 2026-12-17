@@ -1,0 +1,75 @@
+suite: Redis Sentinel config
+templates:
+  - templates/configmap.yaml
+  - templates/secret.yaml
+
+tests:
+  - it: should omit sentinel keys when the values are empty
+    set:
+      global.database.uri: postgresql://localhost
+      global.encryption.key: test-key
+      global.encryption.salt: test-salt
+      global.signing.hmac: test-hmac
+      global.signing.rsa: test-rsa
+    asserts:
+      - isNull:
+          path: data["redis.sentinels"]
+      - isNull:
+          path: data["redis.sentinelPassword"]
+
+  - it: should publish sentinel addresses in the configmap
+    template: templates/configmap.yaml
+    set:
+      global.database.uri: postgresql://localhost
+      global.encryption.key: test-key
+      global.encryption.salt: test-salt
+      global.signing.hmac: test-hmac
+      global.signing.rsa: test-rsa
+      global.redis.sentinels: "sentinel-a:26379,sentinel-b:26379"
+      global.redis.masterName: lago
+      global.redis.sentinelUsername: sentinel
+      global.redis.sentinelPassword: sentinel-secret
+      global.redisCache.sentinels: "cache-a:26379"
+      global.redisCache.masterName: cache
+      global.redisCache.sentinelPassword: cache-sentinel
+      global.redisCable.uri: "redis://cable:6379/1"
+      global.redisCable.password: cable-secret
+    asserts:
+      - equal:
+          path: data["redis.sentinels"]
+          value: "sentinel-a:26379,sentinel-b:26379"
+      - equal:
+          path: data["redis.masterName"]
+          value: lago
+      - equal:
+          path: data["redisCache.sentinels"]
+          value: "cache-a:26379"
+      - equal:
+          path: data["redisCable.uri"]
+          value: "redis://cable:6379/1"
+
+  - it: should publish sentinel credentials in the secret
+    template: templates/secret.yaml
+    set:
+      global.database.uri: postgresql://localhost
+      global.encryption.key: test-key
+      global.encryption.salt: test-salt
+      global.signing.hmac: test-hmac
+      global.signing.rsa: test-rsa
+      global.redis.sentinelUsername: sentinel
+      global.redis.sentinelPassword: sentinel-secret
+      global.redisCache.sentinelPassword: cache-sentinel
+      global.redisCable.password: cable-secret
+    asserts:
+      - equal:
+          path: data["redis.sentinelUsername"]
+          value: c2VudGluZWw=
+      - equal:
+          path: data["redis.sentinelPassword"]
+          value: c2VudGluZWwtc2VjcmV0
+      - equal:
+          path: data["redisCache.sentinelPassword"]
+          value: Y2FjaGUtc2VudGluZWw=
+      - equal:
+          path: data["redisCable.password"]
+          value: Y2FibGUtc2VjcmV0

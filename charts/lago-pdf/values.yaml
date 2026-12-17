@@ -93,6 +93,18 @@ global:
     # -- Redis password (appended to URI if set)
     # @section -- Redis
     password: ""
+    # -- Comma-separated Sentinel addresses for Sidekiq (`host:port,host:port`). When this is set and `uri` is empty, workloads do not require `REDIS_URL`.
+    # @section -- Redis
+    sentinels: ""
+    # -- Sentinel master name for Sidekiq. The application defaults to `master` when this is empty.
+    # @section -- Redis
+    masterName: ""
+    # -- Sentinel username for Sidekiq discovery. Independent of `password`.
+    # @section -- Redis
+    sentinelUsername: ""
+    # -- Sentinel password for Sidekiq discovery. Independent of `password`.
+    # @section -- Redis
+    sentinelPassword: ""
 
   redisCache:
     # -- Redis URI for Rails cache
@@ -101,12 +113,32 @@ global:
     # -- Redis cache password
     # @section -- Redis
     password: ""
+    # -- Comma-separated Sentinel addresses for the Rails cache (`host:port,host:port`)
+    # @section -- Redis
+    sentinels: ""
+    # -- Sentinel master name for the Rails cache. The application defaults to `master` when this is empty.
+    # @section -- Redis
+    masterName: ""
+    # -- Sentinel username for cache discovery. Independent of `password`.
+    # @section -- Redis
+    sentinelUsername: ""
+    # -- Sentinel password for cache discovery. Independent of `password`.
+    # @section -- Redis
+    sentinelPassword: ""
 
   redisStore:
-    # -- Redis URI for ActionCable / general store
+    # -- Redis URI for the subscription refresh queue (`LAGO_REDIS_STORE_URL`)
     # @section -- Redis
     uri: ""
     # -- Redis store password
+    # @section -- Redis
+    password: ""
+
+  redisCable:
+    # -- Redis URL for ActionCable (`LAGO_REDIS_CABLE_URL`). Falls back to `REDIS_URL` when empty.
+    # @section -- Redis
+    uri: ""
+    # -- Password for the ActionCable Redis URL. Used only when `uri` is set.
     # @section -- Redis
     password: ""
 

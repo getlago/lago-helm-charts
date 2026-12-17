@@ -76,10 +76,20 @@ A Helm chart for Kubernetes
 |-----|------|---------|-------------|
 | global.redis.uri | string | `""` | Redis URI for Sidekiq job queue |
 | global.redis.password | string | `""` | Redis password (appended to URI if set) |
+| global.redis.sentinels | string | `""` | Comma-separated Sentinel addresses for Sidekiq (`host:port,host:port`). When this is set and `uri` is empty, workloads do not require `REDIS_URL`. |
+| global.redis.masterName | string | `""` | Sentinel master name for Sidekiq. The application defaults to `master` when this is empty. |
+| global.redis.sentinelUsername | string | `""` | Sentinel username for Sidekiq discovery. Independent of `password`. |
+| global.redis.sentinelPassword | string | `""` | Sentinel password for Sidekiq discovery. Independent of `password`. |
 | global.redisCache.uri | string | `""` | Redis URI for Rails cache |
 | global.redisCache.password | string | `""` | Redis cache password |
-| global.redisStore.uri | string | `""` | Redis URI for ActionCable / general store |
+| global.redisCache.sentinels | string | `""` | Comma-separated Sentinel addresses for the Rails cache (`host:port,host:port`) |
+| global.redisCache.masterName | string | `""` | Sentinel master name for the Rails cache. The application defaults to `master` when this is empty. |
+| global.redisCache.sentinelUsername | string | `""` | Sentinel username for cache discovery. Independent of `password`. |
+| global.redisCache.sentinelPassword | string | `""` | Sentinel password for cache discovery. Independent of `password`. |
+| global.redisStore.uri | string | `""` | Redis URI for the subscription refresh queue (`LAGO_REDIS_STORE_URL`) |
 | global.redisStore.password | string | `""` | Redis store password |
+| global.redisCable.uri | string | `""` | Redis URL for ActionCable (`LAGO_REDIS_CABLE_URL`). Falls back to `REDIS_URL` when empty. |
+| global.redisCable.password | string | `""` | Password for the ActionCable Redis URL. Used only when `uri` is set. |
 
 ### Observability
 
