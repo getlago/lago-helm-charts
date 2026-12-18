@@ -2,6 +2,27 @@
 
 Read the section of each version between your release and the target release.
 
+## Next release
+
+### What changes
+
+With `global.streaming_ingestion.usageAlertsConsumer: true`, the streaming ConfigMap also sets
+`LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC` (`kafka.topics.realtimeContractUsageTriggers`,
+`realtime_contract_usage_triggers` when blank). `usage-alerts-consumer-worker` then also runs the
+contract alerts of the usage alerts group, from lago-api after v1.58.0. An older lago-api ignores
+the env.
+
+### Before you upgrade
+
+If `usageAlertsConsumer` is on:
+
+1. Create the topic. `createTopics` is a `pre-install` hook, so it does not run on an upgrade.
+   The contract alerts run in their own Karafka subscription group, so a missing topic does not
+   hold back the subscription alerts.
+2. If `usage-alerts-consumer-worker.extraEnv` sets `LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC`,
+   remove it. If your topic is not `realtime_contract_usage_triggers`, set
+   `kafka.topics.realtimeContractUsageTriggers`.
+
 ## 2.2.0
 
 This version changes only the streaming ingestion (`global.streaming_ingestion.enabled: true`).

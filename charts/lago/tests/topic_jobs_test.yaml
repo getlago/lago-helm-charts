@@ -21,3 +21,11 @@ tests:
       - matchRegex:
           path: spec.template.spec.containers[0].args[1]
           pattern: 'topics="activity_logs api_logs events_charged_in_advance events_dead_letter events_enriched events_enriched_expanded my_raw security_logs unprocessed_events wallet_alerts"'
+
+  - it: lists both realtime usage triggers topics with usageAlertsConsumer
+    set:
+      global.streaming_ingestion.usageAlertsConsumer: true
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].args[1]
+          pattern: 'realtime_contract_usage_triggers realtime_usage_triggers'

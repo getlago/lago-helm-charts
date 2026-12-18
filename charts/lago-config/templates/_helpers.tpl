@@ -132,6 +132,9 @@ A set optional topic with its switch off fails the render.
 {{- if or $s.walletRefreshConsumer $s.usageAlertsConsumer }}
 {{- $_ := set $keys "LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC" "realtimeUsageTriggers" }}
 {{- end }}
+{{- if $s.usageAlertsConsumer }}
+{{- $_ := set $keys "LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC" "realtimeContractUsageTriggers" }}
+{{- end }}
 {{- if $s.usageAttributionConsumer }}
 {{- $_ := set $keys "LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC" "usageAttributionValues" }}
 {{- end }}
@@ -142,6 +145,7 @@ A set optional topic with its switch off fails the render.
   "productEventsChargedInAdvance" "productChargedInAdvanceConsumer"
   "walletAlerts" "walletAlertsConsumer"
   "realtimeUsageTriggers" "walletRefreshConsumer or usageAlertsConsumer"
+  "realtimeContractUsageTriggers" "usageAlertsConsumer"
   "usageAttributionValues" "usageAttributionConsumer" -}}
 {{- range $key, $switch := $switches }}
 {{- if and (get $t $key) (not (has $key (values $keys))) }}

@@ -128,6 +128,8 @@ tests:
       - notExists:
           path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
       - notExists:
+          path: data.LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC
+      - notExists:
           path: data.LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC
 
   - it: renders the product events topics with productEventsProcessor
@@ -172,6 +174,8 @@ tests:
       - equal:
           path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
           value: realtime_usage_triggers
+      - notExists:
+          path: data.LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC
 
   - it: renders LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC with usageAlertsConsumer
     set:
@@ -180,6 +184,18 @@ tests:
       - equal:
           path: data.LAGO_KAFKA_REALTIME_USAGE_TRIGGERS_TOPIC
           value: realtime_usage_triggers
+      - equal:
+          path: data.LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC
+          value: realtime_contract_usage_triggers
+
+  - it: renders a set LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC with usageAlertsConsumer
+    set:
+      global.streaming_ingestion.usageAlertsConsumer: true
+      global.streaming_ingestion.kafka.topics.realtimeContractUsageTriggers: custom_contract_triggers
+    asserts:
+      - equal:
+          path: data.LAGO_KAFKA_REALTIME_CONTRACT_USAGE_TRIGGERS_TOPIC
+          value: custom_contract_triggers
 
   - it: renders LAGO_KAFKA_USAGE_ATTRIBUTION_VALUES_TOPIC with usageAttributionConsumer
     set:
@@ -202,3 +218,11 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: "global.streaming_ingestion.kafka.topics.realtimeUsageTriggers requires global.streaming_ingestion.walletRefreshConsumer or usageAlertsConsumer: without it the topic is not in the streaming ConfigMap"
+
+  - it: refuses the realtime contract usage triggers topic without usageAlertsConsumer
+    set:
+      global.streaming_ingestion.walletRefreshConsumer: true
+      global.streaming_ingestion.kafka.topics.realtimeContractUsageTriggers: t
+    asserts:
+      - failedTemplate:
+          errorMessage: "global.streaming_ingestion.kafka.topics.realtimeContractUsageTriggers requires global.streaming_ingestion.usageAlertsConsumer: without it the topic is not in the streaming ConfigMap"

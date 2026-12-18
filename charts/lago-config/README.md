@@ -177,7 +177,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.productChargedInAdvanceConsumer | bool | `false` | Run `product-charged-in-advance-consumer-worker` and put `productEventsChargedInAdvance` in the streaming ConfigMap. To turn the product events off, keep this on until the lag of `lago_product_events_charged_in_advance_consumer` is 0 |
 | global.streaming_ingestion.walletAlertsConsumer | bool | `false` | Run `wallet-alerts-consumer-worker` and put `walletAlerts` in the streaming ConfigMap. lago-api produces to the topic as soon as it is there. To turn it off without a loss, use two upgrades. First, with this still true, set `wallet-alerts-consumer-worker.annotations` to `helm.sh/resource-policy: keep` (and `argocd.argoproj.io/sync-options: Prune=false` with Argo CD) and `wallet-alerts-consumer-worker.extraEnv.LAGO_KAFKA_WALLET_ALERTS_TOPIC` to the topic name (`kafka.topics.walletAlerts`, `wallet_alerts` when blank), and upgrade. Then set this to false, upgrade, restart the other Lago pods, wait until the lag of `lago_wallet_alerts_consumer` is 0, and delete the kept Deployment |
 | global.streaming_ingestion.walletRefreshConsumer | bool | `false` | Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap |
-| global.streaming_ingestion.usageAlertsConsumer | bool | `false` | Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap |
+| global.streaming_ingestion.usageAlertsConsumer | bool | `false` | Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` and `realtimeContractUsageTriggers` in the streaming ConfigMap |
 | global.streaming_ingestion.usageAttributionConsumer | bool | `false` | Run `usage-attribution-consumer-worker` and put `usageAttributionValues` in the streaming ConfigMap |
 | global.streaming_ingestion.configmap | string | `""` | Name of an existing ConfigMap for streaming config |
 | global.streaming_ingestion.secret | string | `""` | Name of an existing Secret for streaming credentials |
@@ -224,6 +224,7 @@ A Helm chart for Kubernetes
 | global.streaming_ingestion.kafka.topics.productEventsDeadLetter | string | `""` | Kafka topic for dead-letter product events. In the ConfigMap only with `global.streaming_ingestion.productEventsProcessor`. Blank uses `product_events_dead_letter` |
 | global.streaming_ingestion.kafka.topics.productEventsChargedInAdvance | string | `""` | Kafka topic for product events charged in advance. In the ConfigMap only with `global.streaming_ingestion.productChargedInAdvanceConsumer`. Blank uses `product_events_charged_in_advance` |
 | global.streaming_ingestion.kafka.topics.realtimeUsageTriggers | string | `""` | Kafka topic for realtime usage triggers. In the ConfigMap only with `global.streaming_ingestion.walletRefreshConsumer` or `usageAlertsConsumer`. Blank uses `realtime_usage_triggers` |
+| global.streaming_ingestion.kafka.topics.realtimeContractUsageTriggers | string | `""` | Kafka topic for realtime contract usage triggers, read by the contract alerts of the usage alerts group (lago-api after v1.58.0). In the ConfigMap only with `global.streaming_ingestion.usageAlertsConsumer`. Blank uses `realtime_contract_usage_triggers` |
 
 ### ConfigMap
 

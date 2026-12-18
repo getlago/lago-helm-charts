@@ -354,7 +354,7 @@ A Helm chart for Kubernetes
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| usage-alerts-consumer-worker | object | See child values | Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers`; the Kafka settings and the topic come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAlertsConsumer`. |
+| usage-alerts-consumer-worker | object | See child values | Usage Alerts consumer worker subchart overrides (lago-rails). Runs the Karafka `SubscriptionUsageAlertsConsumer` on `kafka.topics.realtimeUsageTriggers` and the `ContractUsageAlertsConsumer` on `kafka.topics.realtimeContractUsageTriggers`; the Kafka settings and the topics come from the streaming ConfigMap/Secret. Deployed with `global.streaming_ingestion.usageAlertsConsumer`. |
 | usage-alerts-consumer-worker.nameOverride | string | `"lago-usage-alerts-consumer-worker"` | Override the usage-alerts-consumer-worker subchart release name |
 | usage-alerts-consumer-worker.config.enabled | bool | `false` | Disable nested config (uses parent config subchart) |
 | usage-alerts-consumer-worker.config.nameOverride | string | `"lago-config"` | Config subchart name override |

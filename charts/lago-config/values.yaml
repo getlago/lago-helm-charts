@@ -319,7 +319,8 @@ global:
     # -- Run `wallet-refresh-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap
     # @section -- Streaming Ingestion
     walletRefreshConsumer: false
-    # -- Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` in the streaming ConfigMap
+    # -- Run `usage-alerts-consumer-worker` and put `realtimeUsageTriggers` and `realtimeContractUsageTriggers`
+    # in the streaming ConfigMap
     # @section -- Streaming Ingestion
     usageAlertsConsumer: false
     # -- Run `usage-attribution-consumer-worker` and put `usageAttributionValues` in the streaming ConfigMap
@@ -480,6 +481,11 @@ global:
         # `global.streaming_ingestion.walletRefreshConsumer` or `usageAlertsConsumer`. Blank uses `realtime_usage_triggers`
         # @section -- Streaming Ingestion / Kafka
         realtimeUsageTriggers: ""
+        # -- Kafka topic for realtime contract usage triggers, read by the contract alerts of the usage
+        # alerts group (lago-api after v1.58.0). In the ConfigMap only with
+        # `global.streaming_ingestion.usageAlertsConsumer`. Blank uses `realtime_contract_usage_triggers`
+        # @section -- Streaming Ingestion / Kafka
+        realtimeContractUsageTriggers: ""
 
 configmap:
   # -- Create the ConfigMap (set to false when using an externally managed ConfigMap)
