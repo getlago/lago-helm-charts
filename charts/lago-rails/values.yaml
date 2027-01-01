@@ -774,11 +774,15 @@ podDisruptionBudget:
 
 # -- Additional volumes
 # @section -- Pod
-volumes: []
+volumes: 
+  - name: rails-tmp
+    emptyDir: {}
 
 # -- Additional volume mounts
 # @section -- Pod
-volumeMounts: []
+volumeMounts: 
+  - name: rails-tmp
+    mountPath: /app/tmp
 
 # -- Node selector constraints
 # @section -- Pod

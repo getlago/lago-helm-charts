@@ -16,7 +16,7 @@ type: application
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
 version: 2.2.0
-appVersion: v1.41.2
+appVersion: v1.56.0
 
 dependencies:
   - name: lago-config
