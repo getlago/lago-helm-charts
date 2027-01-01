@@ -60,7 +60,7 @@ A Helm chart for Kubernetes
 | container.name | string | `""` | Override the container name (defaults to chart fullname) |
 | container.command | string | `nil` | Container entrypoint command |
 | container.args | string | `nil` | Container command arguments |
-| container.ports.http | int | `8080` | HTTP container port. The image runs nginx as uid 65532, which cannot bind a port below 1024, so it listens on 8080. Set 80 only for a getlago/front tag older than the hardened image. |
+| container.ports.http | int | `8080` | HTTP container port. The image runs nginx as an unprivileged user which cannot bind a port below 1024, so it listens on 8080. Set 80 only for a getlago/front tag older than the hardened image. |
 
 ### Deployment
 
@@ -95,7 +95,7 @@ A Helm chart for Kubernetes
 |-----|------|---------|-------------|
 | podAnnotations | object | `{}` | Additional pod annotations |
 | podLabels | object | `{}` | Additional pod labels |
-| podSecurityContext | object | runAsNonRoot, uid/gid/fsGroup 65532, RuntimeDefault seccomp | Pod-level security context. Matches the hardened getlago/front image, which runs as uid 65532. Set `null` for a tag older than that image, which runs as root. |
+| podSecurityContext | object | runAsNonRoot, RuntimeDefault seccomp | Pod-level security context. Set `null` for a tag older than that image, which runs as root. |
 | securityContext | object | no privilege escalation, drop ALL capabilities, read-only root filesystem | Container-level security context. The root filesystem is read-only: the image writes only to /tmp, which `volumes` mounts as an emptyDir. |
 | extraEnv | object | `{}` | Extra environment variables (map format, deep-mergeable) |
 | extraEnvFrom | list | `[]` (See [values.yaml]) | Extra envFrom sources |

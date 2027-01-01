@@ -1,7 +1,7 @@
 version: 3
 
 vars:
-  VERSION: v1.41.2
+  VERSION: v1.56.0
   IMAGES:
     map:
       postgres: getlago/postgres-partman:15.0-alpine

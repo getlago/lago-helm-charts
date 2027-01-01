@@ -18,15 +18,12 @@ tests:
             containerPort: 8080
             protocol: TCP
 
-  - it: should run as uid 65532 with a RuntimeDefault seccomp profile
+  - it: should run with a RuntimeDefault seccomp profile
     asserts:
       - equal:
           path: spec.template.spec.securityContext
           value:
             runAsNonRoot: true
-            runAsUser: 65532
-            runAsGroup: 65532
-            fsGroup: 65532
             seccompProfile:
               type: RuntimeDefault
 
